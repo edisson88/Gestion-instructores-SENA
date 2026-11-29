@@ -1,0 +1,511 @@
+// =============================================================================
+// Esquema de datos - MVP Informes Finales SENA
+// Prisma ORM 7.x  |  PostgreSQL (Neon)
+//
+// - La URL de conexión NO va en este archivo (Prisma 7): la CLI la toma de
+//   prisma.config.ts (conexión DIRECTA) y la aplicación usa el adaptador
+//   @prisma/adapter-pg con la conexión POOLED (ver src/prisma/prisma.service.ts).
+// - Los conteos son Int? : NULL = "sin diligenciar", 0 = valor cero reportado.
+//   La migración agrega restricciones CHECK (>= 0) que Prisma no modela.
+// - Nombres de tablas/columnas en snake_case mediante @@map/@map.
+// =============================================================================
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// -----------------------------------------------------------------------------
+// Enumeraciones
+// -----------------------------------------------------------------------------
+
+/// Rol a nivel de sistema. COORDINACION administra; INSTRUCTOR solo ve lo asignado.
+enum RolSistema {
+  COORDINACION
+  INSTRUCTOR
+}
+
+/// Rol de un instructor en una ficha para un periodo concreto.
+enum RolAsignacion {
+  VOCERO
+  TRANSVERSAL
+}
+
+enum EstadoUsuario {
+  ACTIVO
+  INACTIVO
+}
+
+enum TipoDocumento {
+  CC
+  CE
+  TI
+  PPT
+  PASAPORTE
+  OTRO
+}
+
+enum EstadoSolicitud {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+}
+
+enum EstadoPeriodo {
+  ABIERTO
+  CERRADO
+}
+
+enum EstadoFicha {
+  ACTIVA
+  INACTIVA
+}
+
+/// Estado de diligenciamiento de un informe. La ausencia de registro = "sin diligenciar".
+enum EstadoInforme {
+  BORRADOR
+  ENVIADO
+}
+
+enum EstadoSoporte {
+  PENDIENTE
+  VERIFICADO
+  DEVUELTO
+}
+
+enum TipoSoporte {
+  REPORTE_JUICIOS_SOFIA
+  REGISTRO_VOCERO
+  REPORTE_CANCELACION
+  CONDICIONAMIENTO
+  ANALISIS_VOCERO
+  REGISTRO_TRANSVERSAL
+  EVIDENCIA_PENDIENTE
+  ANALISIS_TRANSVERSAL
+  OTRO
+}
+
+// -----------------------------------------------------------------------------
+// Identidad, acceso y sesiones
+// -----------------------------------------------------------------------------
+
+model Usuario {
+  id                  String        @id @default(uuid()) @db.Uuid
+  /// Correo normalizado en minúsculas.
+  email               String        @unique
+  nombreCompleto      String        @map("nombre_completo")
+  /// NULL = la cuenta aún no tiene contraseña (no puede iniciar sesión).
+  passwordHash        String?       @map("password_hash")
+  rolSistema          RolSistema    @default(INSTRUCTOR) @map("rol_sistema")
+  estado              EstadoUsuario @default(ACTIVO)
+  debeCambiarPassword Boolean       @default(true) @map("debe_cambiar_password")
+  ultimoAcceso        DateTime?     @map("ultimo_acceso")
+  creadoPorId         String?       @map("creado_por_id") @db.Uuid
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  creadoPor Usuario?  @relation("UsuarioCreador", fields: [creadoPorId], references: [id], onDelete: SetNull)
+  creados   Usuario[] @relation("UsuarioCreador")
+
+  perfilInstructor PerfilInstructor?
+  sesiones         Sesion[]
+
+  asignaciones           AsignacionFicha[] @relation("AsignacionInstructor")
+  asignacionesRealizadas AsignacionFicha[] @relation("AsignacionAutor")
+
+  solicitudesRevisadas SolicitudRegistro[] @relation("SolicitudRevisor")
+  solicitudOrigen      SolicitudRegistro?  @relation("SolicitudUsuarioCreado")
+
+  informesVoceroRegistrados  InformeVocero[]       @relation("InformeVoceroRegistrador")
+  informesVoceroActualizados InformeVocero[]       @relation("InformeVoceroActualizador")
+  informesTransversal        InformeTransversal[]  @relation("InformeTransversalInstructor")
+  analisisTransversal        AnalisisTransversal[] @relation("AnalisisTransversalInstructor")
+  juiciosRegistrados         JuicioEvaluativo[]    @relation("JuicioRegistrador")
+  juiciosActualizados        JuicioEvaluativo[]    @relation("JuicioActualizador")
+  soportesRegistrados        VinculoSoporte[]      @relation("SoporteRegistrador")
+  soportesRevisados          VinculoSoporte[]      @relation("SoporteRevisor")
+
+  @@index([rolSistema, estado])
+  @@map("usuarios")
+}
+
+model PerfilInstructor {
+  id              String        @id @default(uuid()) @db.Uuid
+  usuarioId       String        @unique @map("usuario_id") @db.Uuid
+  tipoDocumento   TipoDocumento @map("tipo_documento")
+  /// Solo dígitos/letras, sin puntos ni espacios.
+  numeroDocumento String        @map("numero_documento")
+  telefono        String?
+  areaFormacion   String?       @map("area_formacion")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([tipoDocumento, numeroDocumento])
+  @@index([numeroDocumento])
+  @@map("perfiles_instructor")
+}
+
+/// Solicitud de un instructor que no recibió credenciales. No otorga acceso:
+/// coordinación confirma identidad y, al aprobar, crea la cuenta con rol/fichas.
+model SolicitudRegistro {
+  id                  String          @id @default(uuid()) @db.Uuid
+  nombreCompleto      String          @map("nombre_completo")
+  email               String
+  tipoDocumento       TipoDocumento   @map("tipo_documento")
+  numeroDocumento     String          @map("numero_documento")
+  telefono            String?
+  areaFormacion       String?         @map("area_formacion")
+  /// Fichas que el solicitante declara (texto libre, solo informativo).
+  fichasDeclaradas    String?         @map("fichas_declaradas")
+  mensaje             String?
+  estado              EstadoSolicitud @default(PENDIENTE)
+  revisadaPorId       String?         @map("revisada_por_id") @db.Uuid
+  revisadaEn          DateTime?       @map("revisada_en")
+  observacionRevision String?         @map("observacion_revision")
+  usuarioCreadoId     String?         @unique @map("usuario_creado_id") @db.Uuid
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
+
+  revisadaPor   Usuario? @relation("SolicitudRevisor", fields: [revisadaPorId], references: [id], onDelete: SetNull)
+  usuarioCreado Usuario? @relation("SolicitudUsuarioCreado", fields: [usuarioCreadoId], references: [id], onDelete: SetNull)
+
+  @@index([estado, createdAt])
+  @@index([email])
+  @@index([tipoDocumento, numeroDocumento])
+  @@map("solicitudes_registro")
+}
+
+/// Sesión opaca: el token viaja al cliente; aquí solo se guarda su SHA-256.
+model Sesion {
+  id         String    @id @default(uuid()) @db.Uuid
+  usuarioId  String    @map("usuario_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  expiraEn   DateTime  @map("expira_en")
+  revocadaEn DateTime? @map("revocada_en")
+  ultimoUso  DateTime? @map("ultimo_uso")
+  ip         String?
+  userAgent  String?   @map("user_agent")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@index([expiraEn])
+  @@map("sesiones")
+}
+
+// -----------------------------------------------------------------------------
+// Estructura académica
+// -----------------------------------------------------------------------------
+
+model PeriodoReporte {
+  id          String        @id @default(uuid()) @db.Uuid
+  /// Código legible y único, p. ej. "2026-2".
+  codigo      String        @unique
+  nombre      String
+  fechaInicio DateTime      @map("fecha_inicio") @db.Date
+  fechaFin    DateTime      @map("fecha_fin") @db.Date
+  estado      EstadoPeriodo @default(ABIERTO)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  asignaciones        AsignacionFicha[]
+  informesVocero      InformeVocero[]
+  informesTransversal InformeTransversal[]
+  analisisTransversal AnalisisTransversal[]
+  juicios             JuicioEvaluativo[]
+  soportes            VinculoSoporte[]
+
+  @@index([estado])
+  @@map("periodos_reporte")
+}
+
+model Ficha {
+  id                 String      @id @default(uuid()) @db.Uuid
+  /// Número de ficha SOFIA Plus (se guarda como texto para conservar ceros).
+  numero             String      @unique
+  programaFormacion  String      @map("programa_formacion")
+  nivelFormacion     String?     @map("nivel_formacion")
+  jornada            String?
+  sede               String?
+  estado             EstadoFicha @default(ACTIVA)
+  createdAt          DateTime    @default(now()) @map("created_at")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+
+  asignaciones        AsignacionFicha[]
+  informesVocero      InformeVocero[]
+  informesTransversal InformeTransversal[]
+  juicios             JuicioEvaluativo[]
+  soportes            VinculoSoporte[]
+
+  @@index([estado])
+  @@map("fichas")
+}
+
+/// Un instructor puede tener roles distintos en fichas distintas y por periodo.
+model AsignacionFicha {
+  id            String        @id @default(uuid()) @db.Uuid
+  usuarioId     String        @map("usuario_id") @db.Uuid
+  fichaId       String        @map("ficha_id") @db.Uuid
+  periodoId     String        @map("periodo_id") @db.Uuid
+  rol           RolAsignacion
+  activa        Boolean       @default(true)
+  asignadaPorId String?       @map("asignada_por_id") @db.Uuid
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  usuario     Usuario        @relation("AsignacionInstructor", fields: [usuarioId], references: [id], onDelete: Cascade)
+  asignadaPor Usuario?       @relation("AsignacionAutor", fields: [asignadaPorId], references: [id], onDelete: SetNull)
+  ficha       Ficha          @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+  periodo     PeriodoReporte @relation(fields: [periodoId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, fichaId, periodoId, rol])
+  @@index([fichaId, periodoId, rol, activa])
+  @@index([usuarioId, periodoId, activa])
+  @@map("asignaciones_ficha")
+}
+
+// -----------------------------------------------------------------------------
+// Informes del VOCERO (por ficha y periodo) - modelo preparado, UI en etapa 2
+// -----------------------------------------------------------------------------
+
+model InformeVocero {
+  id                     String        @id @default(uuid()) @db.Uuid
+  fichaId                String        @map("ficha_id") @db.Uuid
+  periodoId              String        @map("periodo_id") @db.Uuid
+  cantidadAprendices     Int?          @map("cantidad_aprendices")
+  cantidadActivos        Int?          @map("cantidad_activos")
+  observacionesGenerales String?       @map("observaciones_generales")
+  estado                 EstadoInforme @default(BORRADOR)
+  enviadoEn              DateTime?     @map("enviado_en")
+  registradoPorId        String?       @map("registrado_por_id") @db.Uuid
+  actualizadoPorId       String?       @map("actualizado_por_id") @db.Uuid
+  createdAt              DateTime      @default(now()) @map("created_at")
+  updatedAt              DateTime      @updatedAt @map("updated_at")
+
+  ficha          Ficha          @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+  periodo        PeriodoReporte @relation(fields: [periodoId], references: [id], onDelete: Cascade)
+  registradoPor  Usuario?       @relation("InformeVoceroRegistrador", fields: [registradoPorId], references: [id], onDelete: SetNull)
+  actualizadoPor Usuario?       @relation("InformeVoceroActualizador", fields: [actualizadoPorId], references: [id], onDelete: SetNull)
+
+  reportesCancelacion ReporteCancelacion[]
+  condicionamientos   CondicionamientoPendiente[]
+  analisis            AnalisisVocero?
+  soportes            VinculoSoporte[]
+
+  @@unique([fichaId, periodoId])
+  @@index([periodoId, estado])
+  @@map("informes_vocero")
+}
+
+/// Aprendices reportados para cancelación (un registro por aprendiz y ficha/periodo).
+model ReporteCancelacion {
+  id                     String        @id @default(uuid()) @db.Uuid
+  informeVoceroId        String        @map("informe_vocero_id") @db.Uuid
+  tipoDocumentoAprendiz  TipoDocumento @map("tipo_documento_aprendiz")
+  numeroDocumentoAprendiz String       @map("numero_documento_aprendiz")
+  nombreAprendiz         String        @map("nombre_aprendiz")
+  motivo                 String
+  fechaReporte           DateTime?     @map("fecha_reporte") @db.Date
+  observaciones          String?
+  createdAt              DateTime      @default(now()) @map("created_at")
+  updatedAt              DateTime      @updatedAt @map("updated_at")
+
+  informeVocero InformeVocero @relation(fields: [informeVoceroId], references: [id], onDelete: Cascade)
+
+  @@unique([informeVoceroId, tipoDocumentoAprendiz, numeroDocumentoAprendiz])
+  @@index([numeroDocumentoAprendiz])
+  @@map("reportes_cancelacion")
+}
+
+/// Condicionamientos sin levantar (un registro por aprendiz y ficha/periodo).
+model CondicionamientoPendiente {
+  id                      String        @id @default(uuid()) @db.Uuid
+  informeVoceroId         String        @map("informe_vocero_id") @db.Uuid
+  tipoDocumentoAprendiz   TipoDocumento @map("tipo_documento_aprendiz")
+  numeroDocumentoAprendiz String        @map("numero_documento_aprendiz")
+  nombreAprendiz          String        @map("nombre_aprendiz")
+  descripcion             String
+  fechaCondicionamiento   DateTime?     @map("fecha_condicionamiento") @db.Date
+  observaciones           String?
+  createdAt               DateTime      @default(now()) @map("created_at")
+  updatedAt               DateTime      @updatedAt @map("updated_at")
+
+  informeVocero InformeVocero @relation(fields: [informeVoceroId], references: [id], onDelete: Cascade)
+
+  @@unique([informeVoceroId, tipoDocumentoAprendiz, numeroDocumentoAprendiz])
+  @@index([numeroDocumentoAprendiz])
+  @@map("condicionamientos_pendientes")
+}
+
+model AnalisisVocero {
+  id              String   @id @default(uuid()) @db.Uuid
+  informeVoceroId String   @unique @map("informe_vocero_id") @db.Uuid
+  fortalezas      String?
+  dificultades    String?
+  acciones        String?
+  analisisGeneral String?  @map("analisis_general")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  informeVocero InformeVocero @relation(fields: [informeVoceroId], references: [id], onDelete: Cascade)
+
+  @@map("analisis_vocero")
+}
+
+// -----------------------------------------------------------------------------
+// Informes del TRANSVERSAL - modelo preparado, UI en etapa 2
+// -----------------------------------------------------------------------------
+
+/// Registro del instructor transversal por ficha (un registro por ficha, periodo e instructor).
+model InformeTransversal {
+  id                 String        @id @default(uuid()) @db.Uuid
+  fichaId            String        @map("ficha_id") @db.Uuid
+  periodoId          String        @map("periodo_id") @db.Uuid
+  instructorId       String        @map("instructor_id") @db.Uuid
+  cantidadAprendices Int?          @map("cantidad_aprendices")
+  observaciones      String?
+  /// Competencias orientadas (texto libre) cuando aplique.
+  competencias       String?
+  estado             EstadoInforme @default(BORRADOR)
+  enviadoEn          DateTime?     @map("enviado_en")
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+
+  ficha      Ficha          @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+  periodo    PeriodoReporte @relation(fields: [periodoId], references: [id], onDelete: Cascade)
+  instructor Usuario        @relation("InformeTransversalInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
+
+  aprendicesPendientes AprendizPendienteEvidencia[]
+  soportes             VinculoSoporte[]
+
+  @@unique([fichaId, periodoId, instructorId])
+  @@index([periodoId, estado])
+  @@index([instructorId, periodoId])
+  @@map("informes_transversal")
+}
+
+model AprendizPendienteEvidencia {
+  id                      String        @id @default(uuid()) @db.Uuid
+  informeTransversalId    String        @map("informe_transversal_id") @db.Uuid
+  tipoDocumentoAprendiz   TipoDocumento @map("tipo_documento_aprendiz")
+  numeroDocumentoAprendiz String        @map("numero_documento_aprendiz")
+  nombreAprendiz          String        @map("nombre_aprendiz")
+  evidenciasPendientes    String        @map("evidencias_pendientes")
+  observaciones           String?
+  createdAt               DateTime      @default(now()) @map("created_at")
+  updatedAt               DateTime      @updatedAt @map("updated_at")
+
+  informeTransversal InformeTransversal @relation(fields: [informeTransversalId], references: [id], onDelete: Cascade)
+
+  @@unique([informeTransversalId, tipoDocumentoAprendiz, numeroDocumentoAprendiz])
+  @@index([numeroDocumentoAprendiz])
+  @@map("aprendices_pendientes_evidencia")
+}
+
+/// Análisis general del transversal por periodo (uno por instructor y periodo).
+model AnalisisTransversal {
+  id              String        @id @default(uuid()) @db.Uuid
+  periodoId       String        @map("periodo_id") @db.Uuid
+  instructorId    String        @map("instructor_id") @db.Uuid
+  analisisGeneral String?       @map("analisis_general")
+  dificultades    String?
+  recomendaciones String?
+  estado          EstadoInforme @default(BORRADOR)
+  enviadoEn       DateTime?     @map("enviado_en")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  periodo    PeriodoReporte @relation(fields: [periodoId], references: [id], onDelete: Cascade)
+  instructor Usuario        @relation("AnalisisTransversalInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
+  soportes   VinculoSoporte[]
+
+  @@unique([periodoId, instructorId])
+  @@map("analisis_transversal")
+}
+
+// -----------------------------------------------------------------------------
+// Juicios evaluativos SOFIA Plus (por ficha y periodo) - FLUJO ETAPA 1
+// -----------------------------------------------------------------------------
+
+/// Todos los conteos se digitan manualmente. NULL = sin diligenciar.
+/// No se impone completos + pendientes = evaluados (definición institucional pendiente).
+model JuicioEvaluativo {
+  id                        String        @id @default(uuid()) @db.Uuid
+  fichaId                   String        @map("ficha_id") @db.Uuid
+  periodoId                 String        @map("periodo_id") @db.Uuid
+  fechaCorte                DateTime?     @map("fecha_corte") @db.Date
+  cantidadEvaluados         Int?          @map("cantidad_evaluados")
+  cantidadJuiciosCompletos  Int?          @map("cantidad_juicios_completos")
+  cantidadJuiciosPendientes Int?          @map("cantidad_juicios_pendientes")
+  observaciones             String?
+  estado                    EstadoInforme @default(BORRADOR)
+  enviadoEn                 DateTime?     @map("enviado_en")
+  registradoPorId           String?       @map("registrado_por_id") @db.Uuid
+  actualizadoPorId          String?       @map("actualizado_por_id") @db.Uuid
+  createdAt                 DateTime      @default(now()) @map("created_at")
+  updatedAt                 DateTime      @updatedAt @map("updated_at")
+
+  ficha          Ficha          @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+  periodo        PeriodoReporte @relation(fields: [periodoId], references: [id], onDelete: Cascade)
+  registradoPor  Usuario?       @relation("JuicioRegistrador", fields: [registradoPorId], references: [id], onDelete: SetNull)
+  actualizadoPor Usuario?       @relation("JuicioActualizador", fields: [actualizadoPorId], references: [id], onDelete: SetNull)
+  soportes       VinculoSoporte[]
+
+  @@unique([fichaId, periodoId])
+  @@index([periodoId, estado])
+  @@map("juicios_evaluativos")
+}
+
+// -----------------------------------------------------------------------------
+// Vínculos de soporte (OneDrive institucional) y revisión por coordinación
+// -----------------------------------------------------------------------------
+
+/// Solo se guarda la URL (HTTPS). El archivo permanece en el OneDrive del instructor.
+/// Se conserva el historial: al reemplazar un vínculo, el anterior queda vigente=false.
+model VinculoSoporte {
+  id                    String        @id @default(uuid()) @db.Uuid
+  url                   String
+  tipoSoporte           TipoSoporte   @map("tipo_soporte")
+  descripcion           String?
+  periodoId             String        @map("periodo_id") @db.Uuid
+  /// Ficha a la que pertenece (NULL solo para soportes de análisis por periodo).
+  fichaId               String?       @map("ficha_id") @db.Uuid
+  juicioEvaluativoId    String?       @map("juicio_evaluativo_id") @db.Uuid
+  informeVoceroId       String?       @map("informe_vocero_id") @db.Uuid
+  informeTransversalId  String?       @map("informe_transversal_id") @db.Uuid
+  analisisTransversalId String?       @map("analisis_transversal_id") @db.Uuid
+  vigente               Boolean       @default(true)
+  estado                EstadoSoporte @default(PENDIENTE)
+  registradoPorId       String        @map("registrado_por_id") @db.Uuid
+  revisadoPorId         String?       @map("revisado_por_id") @db.Uuid
+  revisadoEn            DateTime?     @map("revisado_en")
+  observacionRevision   String?       @map("observacion_revision")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
+
+  periodo             PeriodoReporte       @relation(fields: [periodoId], references: [id], onDelete: Cascade)
+  ficha               Ficha?               @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+  juicioEvaluativo    JuicioEvaluativo?    @relation(fields: [juicioEvaluativoId], references: [id], onDelete: Cascade)
+  informeVocero       InformeVocero?       @relation(fields: [informeVoceroId], references: [id], onDelete: Cascade)
+  informeTransversal  InformeTransversal?  @relation(fields: [informeTransversalId], references: [id], onDelete: Cascade)
+  analisisTransversal AnalisisTransversal? @relation(fields: [analisisTransversalId], references: [id], onDelete: Cascade)
+  registradoPor       Usuario              @relation("SoporteRegistrador", fields: [registradoPorId], references: [id], onDelete: Restrict)
+  revisadoPor         Usuario?             @relation("SoporteRevisor", fields: [revisadoPorId], references: [id], onDelete: SetNull)
+
+  @@index([periodoId, fichaId])
+  @@index([estado, vigente])
+  @@index([juicioEvaluativoId, vigente])
+  @@index([informeVoceroId])
+  @@index([informeTransversalId])
+  @@index([analisisTransversalId])
+  @@map("vinculos_soporte")
+}

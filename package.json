@@ -1,0 +1,33 @@
+{
+  "name": "sena-informes-finales",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MVP de informes finales para instructores y coordinación SENA (monorepo).",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run start:dev -w @sena/api\" \"npm run dev -w @sena/web\"",
+    "dev:api": "npm run start:dev -w @sena/api",
+    "dev:web": "npm run dev -w @sena/web",
+    "build": "npm run build -w @sena/api && npm run build -w @sena/web",
+    "build:api": "npm run build -w @sena/api",
+    "build:web": "npm run build -w @sena/web",
+    "typecheck": "npm run typecheck -w @sena/api && npm run typecheck -w @sena/web",
+    "test": "npm run test -w @sena/api",
+    "db:generate": "npm run prisma:generate -w @sena/api",
+    "db:migrate:dev": "npm run prisma:migrate:dev -w @sena/api",
+    "db:migrate:deploy": "npm run prisma:migrate:deploy -w @sena/api",
+    "db:migrate:status": "npm run prisma:migrate:status -w @sena/api",
+    "bootstrap:coordinacion": "npm run bootstrap:coordinacion -w @sena/api",
+    "seed:demo": "npm run seed:demo -w @sena/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
