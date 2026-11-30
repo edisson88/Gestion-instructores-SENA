@@ -215,7 +215,7 @@ function JuiciosFormContent() {
                           Conteos manuales (SOFIA Plus)
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          Todos los valores se digitan manualmente. Deja un campo vacío si aún está <em>sin diligenciar</em>; escribe <strong>0</strong> solo cuando el conteo real sea cero. No se exige que completos + pendientes = evaluados.
+                          Todos los valores se digitan manualmente desde el reporte de juicios de SOFIA Plus. Deja un campo vacío si aún está <em>sin diligenciar</em>; escribe <strong>0</strong> solo cuando el conteo real sea cero.
                         </Typography>
                       </Box>
 
@@ -232,12 +232,16 @@ function JuiciosFormContent() {
                       <Grid container spacing={2}>
                         <Grid size={{ xs: 12, sm: 4 }}>
                           <TextField
-                            label="Aprendices evaluados"
+                            label="Total juicios a la fecha"
                             type="number"
                             slotProps={{ htmlInput: { min: 0, step: 1 } }}
                             value={evaluados}
                             onChange={(e) => setEvaluados(e.target.value)}
-                            helperText={evaluados === '' ? 'Sin diligenciar' : 'Valor entero ≥ 0'}
+                            helperText={
+                              evaluados === ''
+                                ? 'Resultados de aprendizaje vistos a la fecha (sin diligenciar)'
+                                : 'Resultados de aprendizaje vistos a la fecha'
+                            }
                             disabled={!detalle.puedeEditar}
                             fullWidth
                           />
@@ -249,7 +253,11 @@ function JuiciosFormContent() {
                             slotProps={{ htmlInput: { min: 0, step: 1 } }}
                             value={completos}
                             onChange={(e) => setCompletos(e.target.value)}
-                            helperText={completos === '' ? 'Sin diligenciar' : 'Valor entero ≥ 0'}
+                            helperText={
+                              completos === ''
+                                ? 'Aprendices con todos los juicios vistos completos (sin diligenciar)'
+                                : 'Aprendices con todos los juicios vistos completos'
+                            }
                             disabled={!detalle.puedeEditar}
                             fullWidth
                           />
@@ -261,7 +269,11 @@ function JuiciosFormContent() {
                             slotProps={{ htmlInput: { min: 0, step: 1 } }}
                             value={pendientes}
                             onChange={(e) => setPendientes(e.target.value)}
-                            helperText={pendientes === '' ? 'Sin diligenciar' : 'Valor entero ≥ 0'}
+                            helperText={
+                              pendientes === ''
+                                ? 'Aprendices a los que les faltan juicios por calificar (sin diligenciar)'
+                                : 'Aprendices a los que les faltan juicios por calificar'
+                            }
                             disabled={!detalle.puedeEditar}
                             fullWidth
                           />

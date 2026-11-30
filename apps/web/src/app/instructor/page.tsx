@@ -384,19 +384,19 @@ export default function InstructorHomePage() {
                       <Grid container spacing={1}>
                         <Grid size={4}>
                           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                            Evaluados
+                            Juicios a la fecha
                           </Typography>
                           <ConteoTexto valor={item.juicioResumen?.cantidadEvaluados} />
                         </Grid>
                         <Grid size={4}>
                           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                            Completos
+                            Juicios completos
                           </Typography>
                           <ConteoTexto valor={item.juicioResumen?.cantidadJuiciosCompletos} />
                         </Grid>
                         <Grid size={4}>
                           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                            Pendientes
+                            Juicios pendientes
                           </Typography>
                           <ConteoTexto valor={item.juicioResumen?.cantidadJuiciosPendientes} />
                         </Grid>

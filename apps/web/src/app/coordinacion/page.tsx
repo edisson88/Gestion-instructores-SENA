@@ -290,7 +290,7 @@ export default function CoordinacionDashboardPage() {
                   <Card>
                     <CardContent>
                       <Typography variant="caption" color="text.secondary">
-                        Aprendices evaluados (suma)
+                        Total juicios a la fecha (suma)
                       </Typography>
                       <Typography variant="h5" color="secondary">
                         {m.totalEvaluados === null ? 'Sin diligenciar' : m.totalEvaluados}
@@ -306,7 +306,7 @@ export default function CoordinacionDashboardPage() {
                   <Card>
                     <CardContent>
                       <Typography variant="caption" color="text.secondary">
-                        Juicios completos / pendientes
+                        Aprendices: completos / pendientes
                       </Typography>
                       <Typography variant="h6" color="secondary">
                         {m.totalJuiciosCompletos === null ? 'Sin datos' : m.totalJuiciosCompletos} /{' '}
@@ -343,9 +343,9 @@ export default function CoordinacionDashboardPage() {
                       <TableCell sx={{ width: '22%' }}><strong>Ficha / Programa</strong></TableCell>
                       <TableCell sx={{ width: '22%' }}><strong>Instructor responsable</strong></TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>SOFIA Plus</strong></TableCell>
-                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Eval.</strong></TableCell>
-                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Compl.</strong></TableCell>
-                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Pend.</strong></TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Juicios fecha</strong></TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Apr. compl.</strong></TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Apr. pend.</strong></TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Actualización</strong></TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Soporte</strong></TableCell>
                       <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Acciones</strong></TableCell>
