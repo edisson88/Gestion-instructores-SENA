@@ -1,7 +1,7 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, Roles, type AuthUser } from '../../common/auth/auth.decorators';
-import { ActualizarLineaBaseInstructorDto } from './instructor.dto';
+import { ActualizarLineaBaseInstructorDto, RegistrarFichaInstructorDto } from './instructor.dto';
 import { InstructorService } from './instructor.service';
 
 @ApiTags('Instructor')
@@ -19,6 +19,17 @@ export class InstructorController {
     @Query('periodoId', new ParseUUIDPipe({ optional: true })) periodoId?: string,
   ) {
     return this.svc.misFichas(user, periodoId);
+  }
+
+  @Post('fichas')
+  @ApiOperation({
+    summary: 'Registra manualmente una ficha y la asigna al instructor autenticado',
+    description:
+      'Si el número de ficha ya existe no se duplica: se vincula al instructor con el rol elegido. ' +
+      'La asignación queda activa de inmediato y es visible para Coordinación.',
+  })
+  registrarFicha(@CurrentUser() user: AuthUser, @Body() dto: RegistrarFichaInstructorDto) {
+    return this.svc.registrarFicha(user, dto);
   }
 
   @Put('fichas/:fichaId/periodos/:periodoId/linea-base')

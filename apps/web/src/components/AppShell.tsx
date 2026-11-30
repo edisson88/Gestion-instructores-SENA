@@ -33,7 +33,15 @@ export function AppShell({
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        bgcolor: 'background.default',
+        overflowX: 'clip',
+      }}
+    >
       <AppBar position="sticky" color="secondary" elevation={1}>
         <Toolbar sx={{ gap: 1.5, flexWrap: 'wrap', py: 0.5 }}>
           <Stack
@@ -90,13 +98,13 @@ export function AppShell({
         </Toolbar>
       </AppBar>
 
-      <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3.5 }, flex: 1 }}>
+      <Container maxWidth="xl" sx={{ py: { xs: 2, sm: 3 }, px: { xs: 1.5, sm: 2.5, md: 3 }, flex: 1 }}>
         {children}
       </Container>
 
       <Box component="footer" sx={{ py: 2, textAlign: 'center', color: 'text.secondary' }}>
         <Typography variant="caption">
-          MVP Etapa 1 · Informes Finales de Instructores y Coordinación SENA · Soportes alojados en OneDrive institucional
+          Informes Finales de Instructores y Coordinación SENA · Soportes alojados en OneDrive institucional
         </Typography>
       </Box>
     </Box>

@@ -23,10 +23,13 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutlineOutlined';
+import AssignmentIcon from '@mui/icons-material/Assignment';
 import EditIcon from '@mui/icons-material/Edit';
 import EditNoteIcon from '@mui/icons-material/EditNote';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { AppShell } from '@/components/AppShell';
+import { RegistrarFichaDialog } from '@/components/instructor/RegistrarFichaDialog';
 import {
   ConteoTexto,
   EstadoInformeChip,
@@ -55,6 +58,8 @@ export default function InstructorHomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [avisos, setAvisos] = useState<string[]>([]);
+  const [registrarOpen, setRegistrarOpen] = useState(false);
 
   // Diálogo de edición de estadísticas (línea base)
   const [editItem, setEditItem] = useState<InstructorFichaItem | null>(null);
@@ -171,26 +176,82 @@ export default function InstructorHomePage() {
             </Typography>
           </Box>
 
-          {periodos.length > 0 && (
-            <TextField
-              select
-              size="small"
-              label="Periodo de reporte"
-              value={periodoId}
-              onChange={(e) => setPeriodoId(e.target.value)}
-              sx={{ minWidth: 240 }}
-            >
-              {periodos.map((p) => (
-                <MenuItem key={p.id} value={p.id}>
-                  {p.codigo} — {p.nombre} ({p.estado === 'ABIERTO' ? 'Abierto' : 'Cerrado'})
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ alignItems: { xs: 'stretch', sm: 'center' } }}>
+            {data?.periodo && (
+              <Button
+                variant="contained"
+                color="secondary"
+                startIcon={<AddCircleOutlineIcon />}
+                disabled={data.periodo.estado !== 'ABIERTO'}
+                onClick={() => setRegistrarOpen(true)}
+              >
+                Registrar ficha
+              </Button>
+            )}
+            {periodos.length > 0 && (
+              <TextField
+                select
+                size="small"
+                label="Periodo de reporte"
+                value={periodoId}
+                onChange={(e) => setPeriodoId(e.target.value)}
+                sx={{ minWidth: 240 }}
+              >
+                {periodos.map((p) => (
+                  <MenuItem key={p.id} value={p.id}>
+                    {p.codigo} — {p.nombre} ({p.estado === 'ABIERTO' ? 'Abierto' : 'Cerrado'})
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
+          </Stack>
         </Stack>
 
         {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
         {feedback && <Alert severity="success" onClose={() => setFeedback(null)}>{feedback}</Alert>}
+        {avisos.length > 0 && (
+          <Alert severity="warning" onClose={() => setAvisos([])}>
+            {avisos.map((a) => (
+              <div key={a}>{a}</div>
+            ))}
+          </Alert>
+        )}
+
+        {data?.periodo && data.analisisTransversalResumen && (
+          <Card variant="outlined" sx={{ borderColor: 'secondary.light', bgcolor: 'grey.50' }}>
+            <CardContent sx={{ py: 2, '&:last-child': { pb: 2 } }}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={2}
+                sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' } }}
+              >
+                <Stack spacing={0.5}>
+                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                    <Typography variant="subtitle1" color="secondary" sx={{ fontWeight: 600 }}>
+                      Análisis general del periodo ({data.periodo.codigo})
+                    </Typography>
+                    <EstadoInformeChip estado={data.analisisTransversalResumen.estado} />
+                    <EstadoSoporteChip estado={data.analisisTransversalResumen.estadoSoporte} />
+                  </Stack>
+                  <Typography variant="body2" color="text.secondary">
+                    Consolida tu análisis general, dificultades y recomendaciones de todas las fichas que atiendes como Transversal, Complementario o Etapa Productiva.
+                  </Typography>
+                </Stack>
+                <Button
+                  component={Link}
+                  href={`/instructor/analisis-transversal?periodoId=${data.periodo.id}`}
+                  variant="contained"
+                  color="secondary"
+                  size="small"
+                  startIcon={<AssignmentIcon />}
+                  sx={{ whiteSpace: 'nowrap' }}
+                >
+                  Diligenciar análisis
+                </Button>
+              </Stack>
+            </CardContent>
+          </Card>
+        )}
 
         {loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
@@ -202,7 +263,7 @@ export default function InstructorHomePage() {
           </Alert>
         ) : data.fichas.length === 0 ? (
           <Alert severity="info">
-            No tienes fichas asignadas para el periodo <strong>{data.periodo.codigo}</strong>. Si consideras que falta una asignación, comunícate con Coordinación.
+            No tienes fichas asignadas para el periodo <strong>{data.periodo.codigo}</strong>. Si Coordinación ya te asignó una ficha, regístrala con el botón <strong>«Registrar ficha»</strong>; si consideras que falta una asignación, comunícate con Coordinación.
           </Alert>
         ) : (
           <Grid container spacing={2.5}>
@@ -345,6 +406,47 @@ export default function InstructorHomePage() {
                         Última actualización: {formatFechaHora(item.ultimaActualizacion)}
                       </Typography>
 
+                      <Divider />
+
+                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                        <Typography variant="caption" color="text.secondary">
+                          Informe del vocero:
+                        </Typography>
+                        <EstadoInformeChip
+                          estado={item.informeVoceroResumen ? item.informeVoceroResumen.estado : 'SIN_DILIGENCIAR'}
+                        />
+                        {item.informeVoceroResumen && (
+                          <Typography variant="caption" color="text.secondary">
+                            Canc.: {item.informeVoceroResumen.totalCancelaciones} · Cond.:{' '}
+                            {item.informeVoceroResumen.totalCondicionamientos} · Soportes:{' '}
+                            {item.informeVoceroResumen.totalSoportesVigentes}
+                          </Typography>
+                        )}
+                      </Stack>
+
+                      {item.roles.some(
+                        (r) => r === 'TRANSVERSAL' || r === 'COMPLEMENTARIO' || r === 'ETAPA_PRODUCTIVA',
+                      ) && (
+                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                          <Typography variant="caption" color="text.secondary">
+                            Informe transversal:
+                          </Typography>
+                          <EstadoInformeChip
+                            estado={
+                              item.informeTransversalResumen
+                                ? item.informeTransversalResumen.estado
+                                : 'SIN_DILIGENCIAR'
+                            }
+                          />
+                          {item.informeTransversalResumen && (
+                            <Typography variant="caption" color="text.secondary">
+                              Pend. evidencia: {item.informeTransversalResumen.totalAprendicesPendientes} · Soportes:{' '}
+                              {item.informeTransversalResumen.totalSoportesVigentes}
+                            </Typography>
+                          )}
+                        </Stack>
+                      )}
+
                       {item.soporteVigente?.estado === 'DEVUELTO' && item.soporteVigente.observacionRevision && (
                         <Alert severity="warning" sx={{ py: 0.5 }}>
                           <strong>Soporte devuelto:</strong> {item.soporteVigente.observacionRevision}
@@ -364,6 +466,30 @@ export default function InstructorHomePage() {
                       >
                         Juicios SOFIA Plus
                       </Button>
+                      <Button
+                        component={Link}
+                        href={`/instructor/fichas/${item.ficha.id}/vocero?periodoId=${data.periodo!.id}`}
+                        variant={item.roles.includes('VOCERO') ? 'contained' : 'outlined'}
+                        color="secondary"
+                        size="small"
+                        startIcon={<AssignmentIcon />}
+                      >
+                        Informe del vocero
+                      </Button>
+                      {item.roles.some(
+                        (r) => r === 'TRANSVERSAL' || r === 'COMPLEMENTARIO' || r === 'ETAPA_PRODUCTIVA',
+                      ) && (
+                        <Button
+                          component={Link}
+                          href={`/instructor/fichas/${item.ficha.id}/transversal?periodoId=${data.periodo!.id}`}
+                          variant="contained"
+                          color="secondary"
+                          size="small"
+                          startIcon={<AssignmentIcon />}
+                        >
+                          Informe transversal
+                        </Button>
+                      )}
                       <Button
                         variant="outlined"
                         color="secondary"
@@ -393,22 +519,6 @@ export default function InstructorHomePage() {
             ))}
           </Grid>
         )}
-
-        <Card sx={{ bgcolor: 'grey.50' }}>
-          <CardContent>
-            <Stack spacing={1}>
-              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                <Typography variant="subtitle2" color="secondary">
-                  Módulos preparados para la siguiente etapa
-                </Typography>
-                <Chip size="small" label="En preparación (Etapa 2)" variant="outlined" />
-              </Stack>
-              <Typography variant="body2" color="text.secondary">
-                El modelo de datos ya contempla los formularios de <strong>Registro del vocero</strong> (reportados para cancelación, condicionamientos sin levantar y análisis del vocero) y <strong>Registro transversal</strong> (aprendices pendientes de evidencia y análisis general por periodo). Se habilitarán progresivamente en la Etapa 2.
-              </Typography>
-            </Stack>
-          </CardContent>
-        </Card>
       </Stack>
 
       {/* Diálogo para editar estadísticas de la ficha */}
@@ -508,6 +618,23 @@ export default function InstructorHomePage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <RegistrarFichaDialog
+        open={registrarOpen}
+        periodo={data?.periodo ?? null}
+        onClose={() => setRegistrarOpen(false)}
+        onRegistrada={async (resp) => {
+          setRegistrarOpen(false);
+          setError(null);
+          setFeedback(
+            resp.fichaCreada
+              ? `Ficha ${resp.ficha.numero} registrada y asignada a tu cuenta en el periodo ${resp.asignacion.periodoCodigo}.`
+              : `Quedaste vinculado a la ficha ${resp.ficha.numero} en el periodo ${resp.asignacion.periodoCodigo}.`,
+          );
+          setAvisos(resp.avisos);
+          await cargar(periodoId || undefined);
+        }}
+      />
     </AppShell>
   );
 }

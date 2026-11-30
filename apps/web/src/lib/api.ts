@@ -1,18 +1,26 @@
 import type {
+  AnalisisTransversalDetalleResponse,
   AsignacionItem,
   AuthUser,
   ConfirmacionImportacionFichasResponse,
   CoordinacionDashboardResponse,
   FichaAdminItem,
+  HistorialEstadisticaFichaResponse,
+  InformeTransversalDetalleResponse,
+  InformeVoceroDetalleResponse,
   JuicioDetalleResponse,
   MisFichasResponse,
   Periodo,
   PrevisualizacionFichasResponse,
+  RegistrarFichaInstructorBody,
+  RegistrarFichaInstructorResponse,
   RolAsignacion,
   RolCatalogoItem,
   RolSistema,
   SolicitudRegistroItem,
   TipoDocumento,
+  TipoSoporteTransversalFicha,
+  TipoSoporteVocero,
   UsuarioItem,
 } from './types';
 
@@ -120,6 +128,12 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
+  registrarFichaInstructor: (body: RegistrarFichaInstructorBody) =>
+    request<RegistrarFichaInstructorResponse>('/instructor/fichas', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
   obtenerJuicios: (fichaId: string, periodoId: string) =>
     request<JuicioDetalleResponse>(`/fichas/${fichaId}/periodos/${periodoId}/juicios`),
 
@@ -142,9 +156,186 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
+  obtenerInformeVocero: (fichaId: string, periodoId: string) =>
+    request<InformeVoceroDetalleResponse>(`/fichas/${fichaId}/periodos/${periodoId}/informe-vocero`),
+
+  guardarInformeVocero: (
+    fichaId: string,
+    periodoId: string,
+    body: {
+      cantidadAprendices?: number | null;
+      cantidadActivos?: number | null;
+      observacionesGenerales?: string | null;
+      estado: 'BORRADOR' | 'ENVIADO';
+      analisis?: {
+        fortalezas?: string | null;
+        dificultades?: string | null;
+        acciones?: string | null;
+        analisisGeneral?: string | null;
+      };
+    },
+  ) =>
+    request<InformeVoceroDetalleResponse>(`/fichas/${fichaId}/periodos/${periodoId}/informe-vocero`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+
+  agregarCancelacionVocero: (
+    fichaId: string,
+    periodoId: string,
+    body: {
+      tipoDocumentoAprendiz: TipoDocumento;
+      numeroDocumentoAprendiz: string;
+      nombreAprendiz: string;
+      motivo: string;
+      fechaReporte?: string | null;
+      observaciones?: string | null;
+    },
+  ) =>
+    request<InformeVoceroDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-vocero/cancelaciones`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+
+  eliminarCancelacionVocero: (fichaId: string, periodoId: string, itemId: string) =>
+    request<InformeVoceroDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-vocero/cancelaciones/${itemId}`,
+      { method: 'DELETE' },
+    ),
+
+  agregarCondicionamientoVocero: (
+    fichaId: string,
+    periodoId: string,
+    body: {
+      tipoDocumentoAprendiz: TipoDocumento;
+      numeroDocumentoAprendiz: string;
+      nombreAprendiz: string;
+      descripcion: string;
+      fechaCondicionamiento?: string | null;
+      observaciones?: string | null;
+    },
+  ) =>
+    request<InformeVoceroDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-vocero/condicionamientos`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+
+  eliminarCondicionamientoVocero: (fichaId: string, periodoId: string, itemId: string) =>
+    request<InformeVoceroDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-vocero/condicionamientos/${itemId}`,
+      { method: 'DELETE' },
+    ),
+
+  registrarSoporteVocero: (
+    fichaId: string,
+    periodoId: string,
+    body: {
+      tipoSoporte: TipoSoporteVocero;
+      url: string;
+      descripcion?: string | null;
+    },
+  ) =>
+    request<InformeVoceroDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-vocero/soportes`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+
+  obtenerInformeTransversal: (fichaId: string, periodoId: string, instructorId?: string) =>
+    request<InformeTransversalDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-transversal${
+        instructorId ? `?instructorId=${encodeURIComponent(instructorId)}` : ''
+      }`,
+    ),
+
+  guardarInformeTransversal: (
+    fichaId: string,
+    periodoId: string,
+    body: {
+      cantidadAprendices?: number | null;
+      competencias?: string | null;
+      observaciones?: string | null;
+      estado: 'BORRADOR' | 'ENVIADO';
+    },
+  ) =>
+    request<InformeTransversalDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-transversal`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+
+  agregarAprendizPendienteTransversal: (
+    fichaId: string,
+    periodoId: string,
+    body: {
+      tipoDocumentoAprendiz: TipoDocumento;
+      numeroDocumentoAprendiz: string;
+      nombreAprendiz: string;
+      evidenciasPendientes: string;
+      observaciones?: string | null;
+    },
+  ) =>
+    request<InformeTransversalDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-transversal/aprendices-pendientes`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+
+  eliminarAprendizPendienteTransversal: (fichaId: string, periodoId: string, itemId: string) =>
+    request<InformeTransversalDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-transversal/aprendices-pendientes/${itemId}`,
+      { method: 'DELETE' },
+    ),
+
+  registrarSoporteTransversal: (
+    fichaId: string,
+    periodoId: string,
+    body: {
+      tipoSoporte: TipoSoporteTransversalFicha;
+      url: string;
+      descripcion?: string | null;
+    },
+  ) =>
+    request<InformeTransversalDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-transversal/soportes`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+
+  obtenerAnalisisTransversal: (periodoId: string, instructorId?: string) =>
+    request<AnalisisTransversalDetalleResponse>(
+      `/periodos/${periodoId}/analisis-transversal${
+        instructorId ? `?instructorId=${encodeURIComponent(instructorId)}` : ''
+      }`,
+    ),
+
+  guardarAnalisisTransversal: (
+    periodoId: string,
+    body: {
+      analisisGeneral?: string | null;
+      dificultades?: string | null;
+      recomendaciones?: string | null;
+      estado: 'BORRADOR' | 'ENVIADO';
+    },
+  ) =>
+    request<AnalisisTransversalDetalleResponse>(`/periodos/${periodoId}/analisis-transversal`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+
+  registrarSoporteAnalisisTransversal: (
+    periodoId: string,
+    body: { url: string; descripcion?: string | null },
+  ) =>
+    request<AnalisisTransversalDetalleResponse>(
+      `/periodos/${periodoId}/analisis-transversal/soportes`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+
   dashboardCoordinacion: (periodoId?: string) =>
     request<CoordinacionDashboardResponse>(
       `/coordinacion/dashboard${periodoId ? `?periodoId=${encodeURIComponent(periodoId)}` : ''}`,
+    ),
+
+  historialEstadisticasFicha: (fichaId: string) =>
+    request<HistorialEstadisticaFichaResponse>(
+      `/coordinacion/fichas/${fichaId}/historial-estadisticas`,
     ),
 
   revisarSoporte: (soporteId: string, estado: 'VERIFICADO' | 'DEVUELTO', observacionRevision?: string) =>

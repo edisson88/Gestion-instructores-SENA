@@ -34,8 +34,12 @@ import FactCheckIcon from '@mui/icons-material/FactCheck';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { AppShell } from '@/components/AppShell';
+import { DashboardBiPanel } from '@/components/coordinacion/DashboardBiPanel';
+import { FichasEstadisticasPanel } from '@/components/coordinacion/FichasEstadisticasPanel';
 import { FichasPeriodosPanel } from '@/components/coordinacion/FichasPeriodosPanel';
 import { ImportacionFichasPanel } from '@/components/coordinacion/ImportacionFichasPanel';
+import { InformesTransversalPanel } from '@/components/coordinacion/InformesTransversalPanel';
+import { InformesVoceroPanel } from '@/components/coordinacion/InformesVoceroPanel';
 import { InstructoresPanel } from '@/components/coordinacion/InstructoresPanel';
 import {
   ConteoTexto,
@@ -194,7 +198,7 @@ export default function CoordinacionDashboardPage() {
               Seguimiento de informes finales
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Avance de diligenciamiento de Juicios evaluativos en SOFIA Plus y revisión de soportes en OneDrive.
+              Consulta de fichas y estadísticas (línea base), gestión de Juicios evaluativos en SOFIA Plus y revisión de soportes en OneDrive.
             </Typography>
           </Box>
 
@@ -229,25 +233,35 @@ export default function CoordinacionDashboardPage() {
         {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
         {feedback && <Alert severity="success" onClose={() => setFeedback(null)}>{feedback}</Alert>}
 
-        <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="scrollable" scrollButtons="auto">
-          <Tab label="Avance de fichas" />
-          <Tab label={`Instructores y asignaciones (${usuarios.filter((u) => u.rolSistema.codigo === 'INSTRUCTOR').length})`} />
-          <Tab label={`Fichas y periodos (${fichasAdmin.length})`} />
-          <Tab label="Importación línea base" />
-          <Tab
-            label={
-              <Badge color="warning" badgeContent={dashboard?.solicitudesPendientes ?? 0} sx={{ pr: 1.5 }}>
-                Solicitudes de registro
-              </Badge>
-            }
-          />
-        </Tabs>
+        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+          <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="scrollable" scrollButtons="auto">
+            <Tab label="Dashboard BI" />
+            <Tab label="Fichas y estadísticas" />
+            <Tab label="Juicios SOFIA Plus" />
+            <Tab label="Informes de vocero" />
+            <Tab label="Transversales" />
+            <Tab label={`Instructores (${usuarios.filter((u) => u.rolSistema.codigo === 'INSTRUCTOR').length})`} />
+            <Tab label={`Fichas y periodos (${fichasAdmin.length})`} />
+            <Tab label="Importar base" />
+            <Tab
+              label={
+                <Badge color="warning" badgeContent={dashboard?.solicitudesPendientes ?? 0} sx={{ pr: 1.5 }}>
+                  Solicitudes
+                </Badge>
+              }
+            />
+          </Tabs>
+        </Box>
 
         {loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
             <CircularProgress />
           </Box>
         ) : tab === 0 ? (
+          <DashboardBiPanel dashboard={dashboard} />
+        ) : tab === 1 ? (
+          <FichasEstadisticasPanel dashboard={dashboard} />
+        ) : tab === 2 ? (
           !dashboard?.periodo || !m ? (
             <Alert severity="info">
               No hay periodos de reporte creados aún. Crea un periodo desde la API o ejecuta el seed de demostración.
@@ -326,22 +340,21 @@ export default function CoordinacionDashboardPage() {
                 <Table size="small">
                   <TableHead>
                     <TableRow sx={{ bgcolor: 'grey.100' }}>
-                      <TableCell><strong>Ficha / Programa</strong></TableCell>
-                      <TableCell><strong>Instructor responsable</strong></TableCell>
-                      <TableCell><strong>Línea base (heredada)</strong></TableCell>
-                      <TableCell><strong>Reportado (SOFIA Plus)</strong></TableCell>
-                      <TableCell align="right"><strong>Evaluados</strong></TableCell>
-                      <TableCell align="right"><strong>Completos</strong></TableCell>
-                      <TableCell align="right"><strong>Pendientes</strong></TableCell>
-                      <TableCell><strong>Última actualización</strong></TableCell>
-                      <TableCell><strong>Soporte OneDrive</strong></TableCell>
-                      <TableCell align="right"><strong>Acciones</strong></TableCell>
+                      <TableCell sx={{ width: '22%' }}><strong>Ficha / Programa</strong></TableCell>
+                      <TableCell sx={{ width: '22%' }}><strong>Instructor responsable</strong></TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>SOFIA Plus</strong></TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Eval.</strong></TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Compl.</strong></TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Pend.</strong></TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Actualización</strong></TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Soporte</strong></TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Acciones</strong></TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {dashboard.fichas.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={10} align="center" sx={{ py: 4 }}>
+                        <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
                           <Typography variant="body2" color="text.secondary">
                             No hay fichas activas registradas.
                           </Typography>
@@ -384,30 +397,6 @@ export default function CoordinacionDashboardPage() {
                             {row.etapaProductiva && row.etapaProductiva.length > 0 && (
                               <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                                 E. Prod.: {row.etapaProductiva.map((t) => t.nombreCompleto).join(', ')}
-                              </Typography>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {row.lineaBase ? (
-                              <Stack spacing={0.5} sx={{ alignItems: 'flex-start' }}>
-                                <Chip
-                                  size="small"
-                                  color={row.lineaBase.estadoRevision === 'REVISADO' ? 'success' : 'warning'}
-                                  variant="outlined"
-                                  label={
-                                    row.lineaBase.estadoRevision === 'REVISADO'
-                                      ? 'Línea base revisada'
-                                      : 'Datos iniciales pendientes de revisión'
-                                  }
-                                />
-                                <Typography variant="caption" color="text.secondary">
-                                  Mat: {row.lineaBase.matriculados ?? '—'} · Form: {row.lineaBase.enFormacion ?? '—'} · Part:{' '}
-                                  {row.lineaBase.participando ?? '—'}
-                                </Typography>
-                              </Stack>
-                            ) : (
-                              <Typography variant="caption" color="text.secondary">
-                                Sin línea base
                               </Typography>
                             )}
                           </TableCell>
@@ -479,25 +468,13 @@ export default function CoordinacionDashboardPage() {
                   </TableBody>
                 </Table>
               </TableContainer>
-
-              <Card sx={{ bgcolor: 'grey.50' }}>
-                <CardContent>
-                  <Stack spacing={0.75}>
-                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                      <Typography variant="subtitle2" color="secondary">
-                        Próximos módulos de Etapa 2
-                      </Typography>
-                      <Chip size="small" label="En construcción" variant="outlined" />
-                    </Stack>
-                    <Typography variant="body2" color="text.secondary">
-                      Formularios detallados del vocero (cancelaciones, condicionamientos y análisis) e informes transversales/complementarios/etapa productiva.
-                    </Typography>
-                  </Stack>
-                </CardContent>
-              </Card>
             </Stack>
           )
-        ) : tab === 1 ? (
+        ) : tab === 3 ? (
+          <InformesVoceroPanel dashboard={dashboard} />
+        ) : tab === 4 ? (
+          <InformesTransversalPanel dashboard={dashboard} />
+        ) : tab === 5 ? (
           <InstructoresPanel
             currentUser={user}
             usuarios={usuarios}
@@ -510,7 +487,7 @@ export default function CoordinacionDashboardPage() {
             onFeedback={setFeedback}
             onError={setError}
           />
-        ) : tab === 2 ? (
+        ) : tab === 6 ? (
           <FichasPeriodosPanel
             periodos={periodos}
             fichas={fichasAdmin}
@@ -518,7 +495,7 @@ export default function CoordinacionDashboardPage() {
             onFeedback={setFeedback}
             onError={setError}
           />
-        ) : tab === 3 ? (
+        ) : tab === 7 ? (
           <ImportacionFichasPanel
             periodos={periodos}
             periodoId={periodoId}

@@ -382,6 +382,38 @@ export class ImportacionFichasService {
 
         if (lbsParaCrear.length > 0) {
           await tx.lineaBaseFicha.createMany({ data: lbsParaCrear, skipDuplicates: true });
+          const nuevasLbs = await tx.lineaBaseFicha.findMany({
+            where: { fuente: data.fuente, fichaId: { in: lbsParaCrear.map((l) => l.fichaId) } },
+            select: {
+              id: true,
+              fichaId: true,
+              fechaCorte: true,
+              matriculados: true,
+              retirados: true,
+              cancelados: true,
+              enFormacion: true,
+              enProcesoCancelacion: true,
+              participando: true,
+            },
+          });
+          if (nuevasLbs.length > 0) {
+            await tx.historialEstadisticaFicha.createMany({
+              data: nuevasLbs.map((lb) => ({
+                fichaId: lb.fichaId,
+                periodoId: dto.periodoId ?? null,
+                lineaBaseId: lb.id,
+                origen: 'IMPORTACION_INICIAL' as const,
+                fechaCorte: lb.fechaCorte,
+                matriculados: lb.matriculados,
+                retirados: lb.retirados,
+                cancelados: lb.cancelados,
+                enFormacion: lb.enFormacion,
+                enProcesoCancelacion: lb.enProcesoCancelacion,
+                participando: lb.participando,
+                registradoPorId: actor.id,
+              })),
+            });
+          }
         }
         const lineasBaseCreadas = lbsParaCrear.length;
 

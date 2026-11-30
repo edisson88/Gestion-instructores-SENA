@@ -35,17 +35,19 @@ Webapp para la gestión manual de informes finales de instructores y seguimiento
    - Fecha de corte inicial desconocida (`NULL`).
    - **Decisión actual del usuario:** por ahora los instructores asignados a una ficha **sí pueden editar directamente** las estadísticas de la línea base (`Matriculados`, `En formación`, `Participando`, `Retirados`, `Cancelados`, `En proceso de cancelación`, fecha de corte y observaciones) desde `/instructor` (botón *«Editar estadísticas»*). Al guardar, pasa automáticamente a `estadoRevision = 'REVISADO'`.
 6. **Normalización de fichas:** `normalizarProgramaFormacion()` y `normalizarNivelFormacion()` en `apps/api/src/common/utils/normalize.ts` unifican tildes, ortografía y capitalización (`Tecnólogo`, `Técnico`, `Técnico (Oferta cerrada)`).
+7. **Registro manual de fichas por el instructor (decisión del usuario):** el instructor puede registrar desde `/instructor` (*«Registrar ficha»*) una ficha que le asignaron. La asignación queda **activa de inmediato** (sin aprobación) en el periodo abierto, con el rol elegido (máx. 1 `VOCERO`). Si el número ya existe, **no se duplica**: solo se vincula al instructor sin tocar los datos de la ficha. Puede incluir opcionalmente número, programa, nivel, jornada, sede y estadísticas de línea base (6 contadores + fechas lectiva/productiva/fin/corte); la línea base solo se crea si la ficha no tiene una. Coordinación ve estas asignaciones con la etiqueta *«Autorregistro»* (`asignada_por_id = usuario_id`).
 
 ---
 
 ## 3. Estado actual de la base de datos en Neon
 
 - **Base remota activa:** Neon PostgreSQL (`neondb`), configurada con `DATABASE_URL` (pooled) y `DIRECT_URL` (directa) en `apps/api/.env` (archivo local ignorado por Git).
-- **4 migraciones versionadas aplicadas en Neon:**
+- **5 migraciones versionadas aplicadas en Neon:**
   1. `20261129000000_init` — esquema base completo (identidad, académico, informes vocero/transversal, juicios, soportes, `CHECK >= 0` y `HTTPS`).
   2. `20261129200000_tabla_roles` — tabla catálogo `roles` (`SISTEMA` y `FICHA`).
   3. `20261129223000_rol_fuente_perfil` — columna informativa `perfiles_instructor.rol_fuente`.
   4. `20261129230000_linea_base_fichas` — tabla `lineas_base_ficha` (idempotente por `(ficha_id, fuente)`).
+  5. `20261130104500_historial_estadisticas_ficha` — tabla *append-only* `historial_estadisticas_ficha` con punto inicial sembrado desde las 54 líneas base para gráficas de evolución por fecha sin crear periodos mensuales.
 - **Datos reales ya cargados en Neon:**
   - Cuentas privilegiadas iniciales configuradas (Coordinación y Administración).
   - **60 instructores** cargados con perfil (`perfiles_instructor`, `rol_fuente` poblado) y contraseña temporal con cambio obligatorio en primer ingreso (`debe_cambiar_password = true`).
@@ -61,19 +63,28 @@ Webapp para la gestión manual de informes finales de instructores y seguimiento
 - `usuarios`: CRUD de usuarios, contraseña temporal e `ImportacionInstructoresService` (previsualizar/aplicar JSON anti-duplicados).
 - `academico`: `GET /api/roles`, CRUD de periodos, fichas y asignaciones.
 - `solicitudes`: solicitud pública (`PENDIENTE`) + listado, aprobación y rechazo por coordinación.
-- `instructor`: `GET /api/instructor/mis-fichas` (incluye `lineaBase`, `juicioResumen`, `soporteVigente`) y `PUT /api/instructor/fichas/:fichaId/periodos/:periodoId/linea-base`.
+- `instructor`: `GET /api/instructor/mis-fichas` (incluye `lineaBase`, `juicioResumen`, `soporteVigente`), `POST /api/instructor/fichas` (registro manual de ficha + autoasignación) y `PUT /api/instructor/fichas/:fichaId/periodos/:periodoId/linea-base`.
 - `juicios`: `GET/PUT /api/fichas/:fichaId/periodos/:periodoId/juicios` (SOFIA Plus + vínculo OneDrive).
+- `informe-vocero`: `GET/PUT /api/fichas/:fichaId/periodos/:periodoId/informe-vocero`, `POST/DELETE .../cancelaciones`, `POST/DELETE .../condicionamientos` y `POST .../soportes` (solo editable por rol `VOCERO` en periodo abierto; lectura para asignados y Coordinación/Admin).
+- `informe-transversal`: `GET/PUT /api/fichas/:fichaId/periodos/:periodoId/informe-transversal`, `POST/DELETE .../aprendices-pendientes`, `POST .../soportes` y `GET/PUT/POST /api/periodos/:periodoId/analisis-transversal` (editable por roles `TRANSVERSAL`, `COMPLEMENTARIO`, `ETAPA_PRODUCTIVA` en periodo abierto; consulta y revisión para Coordinación/Admin).
 - `soportes`: registro y revisión (`VERIFICADO` / `DEVUELTO` con observación).
-- `coordinacion`: `GET /api/coordinacion/dashboard` (métricas agregadas reales de SOFIA Plus + línea base por ficha).
+- `coordinacion`: `GET /api/coordinacion/dashboard` (métricas agregadas reales de SOFIA Plus + `metricasLineaBase` + fichas) y `GET /api/coordinacion/fichas/:fichaId/historial-estadisticas` (serie temporal para evolución y gráficas).
 - `importacion-fichas`: `GET /previsualizar`, `POST /confirmar` (transaccional en lote e idempotente, exige `periodoId` para asignaciones), `PATCH /linea-base/:id/revisar`.
 - `health`: `GET /api/health` (API + PostgreSQL).
 
 ### Frontend (`apps/web/src/`)
 - `/login`, `/solicitar-acceso`, `/cambiar-password`.
-- `/instructor`: tarjetas de fichas asignadas con estadísticas de línea base editables (*«Editar estadísticas»*) y acceso a *«Juicios SOFIA Plus»*.
+- `/instructor`: tarjetas de fichas asignadas con estadísticas de línea base editables (*«Editar estadísticas»*), acceso a *«Juicios SOFIA Plus»* y botón *«Registrar ficha»* (`components/instructor/RegistrarFichaDialog.tsx`).
 - `/instructor/fichas/[fichaId]`: formulario manual de Juicios evaluativos SOFIA Plus + OneDrive con instrucciones de compartido en lectura.
+- `/instructor/fichas/[fichaId]/vocero`: formulario completo de Informe del Vocero (resumen, análisis del vocero, aprendices reportados para cancelación, condicionamientos sin levantar y 4 vínculos OneDrive HTTPS; modo consulta y revisión de soportes para Coordinación).
+- `/instructor/fichas/[fichaId]/transversal`: formulario de Informe Transversal / Complementario / Etapa Productiva por ficha (registro general, competencias, aprendices pendientes de evidencia y 2 vínculos OneDrive HTTPS; consulta y revisión para Coordinación).
+- `/instructor/analisis-transversal`: análisis general del periodo por instructor + soporte OneDrive HTTPS.
 - `/coordinacion`:
-  - Pestaña **Avance de fichas** (KPIs SOFIA Plus, tabla con columna de línea base y revisión de soportes OneDrive).
+  - Pestaña **Dashboard BI** (primera vista — `DashboardBiPanel.tsx` con `recharts`: filtros interactivos en cascada por Programa, Rol fuente del vocero y Ficha; KPIs dinámicos, Donut de distribución, Barras apiladas de cumplimiento, Comparativo horizontal por programa/ficha y LineChart de evolución histórica por ficha).
+  - Pestaña **Fichas y estadísticas** (segunda vista: 6 tarjetas KPI de la línea base separadas de SOFIA Plus, búsqueda/filtro por estado y tabla con Ficha/Programa, Vocero, Transversal, Etapa Productiva y los 6 contadores `Mat`, `Form`, `Part`, `Ret`, `Canc`, `Proc`).
+  - Pestaña **Juicios SOFIA Plus** (tercera vista: KPIs SOFIA Plus, avance de diligenciamiento y revisión de soportes OneDrive).
+  - Pestaña **Informes de vocero** (KPIs de avance, cancelaciones, condicionamientos y soportes OneDrive del vocero + acceso a detalle/revisión).
+  - Pestaña **Informes transversales** (cuarta vista: KPIs de avance por ficha y análisis generales del periodo, aprendices pendientes de evidencia y soportes OneDrive + acceso a detalle/revisión).
   - Pestaña **Instructores y asignaciones** (listado de instructores, búsqueda, filtro por rol de sistema y por **rol fuente**, asignar/desactivar fichas y roles, crear usuarios, clave temporal).
   - Pestaña **Fichas y periodos** (crear/abrir/cerrar periodos, crear/buscar/activar fichas).
   - Pestaña **Importación línea base** (previsualización de las 54 fichas, alertas, intercambio de programa/nivel invertidos, selección manual de instructores y confirmación idempotente).
@@ -100,9 +111,6 @@ npm run db:migrate:status
 
 ---
 
-## 6. Próximos pasos pendientes (continuación de Etapa 2)
+## 6. Próximos pasos pendientes
 
-1. Mostrar los 6 contadores completos (`Mat`, `Form`, `Part`, `Ret`, `Canc`, `Proc`) y/o tarjetas resumen de la línea base en `/coordinacion` (separadas de SOFIA Plus).
-2. **Módulo Informe del Vocero (API + Web):** reportados para cancelación (por aprendiz), condicionamientos sin levantar (por aprendiz), análisis del vocero y sus soportes OneDrive (las tablas ya existen en `schema.prisma`).
-3. **Módulo Informe Transversal / Complementario / Etapa Productiva (API + Web):** aprendices pendientes de evidencia, registro por ficha/instructor y análisis general por periodo (las tablas ya existen en `schema.prisma`).
-4. **Utilidades de gestión:** copiar asignaciones de un periodo anterior al siguiente; despliegue productivo en **Railway + Neon**.
+1. **Utilidades de gestión:** copiar asignaciones de un periodo anterior al siguiente; despliegue productivo en **Railway + Neon**.

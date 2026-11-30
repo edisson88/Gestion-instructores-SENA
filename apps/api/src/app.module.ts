@@ -12,6 +12,8 @@ import { AcademicoModule } from './modules/academico/academico.module';
 import { SolicitudesModule } from './modules/solicitudes/solicitudes.module';
 import { InstructorModule } from './modules/instructor/instructor.module';
 import { JuiciosModule } from './modules/juicios/juicios.module';
+import { InformeVoceroModule } from './modules/informe-vocero/informe-vocero.module';
+import { InformeTransversalModule } from './modules/informe-transversal/informe-transversal.module';
 import { SoportesModule } from './modules/soportes/soportes.module';
 import { CoordinacionModule } from './modules/coordinacion/coordinacion.module';
 import { HealthModule } from './modules/health/health.module';
@@ -34,6 +36,8 @@ import { ImportacionFichasModule } from './modules/importacion-fichas/importacio
     SolicitudesModule,
     InstructorModule,
     JuiciosModule,
+    InformeVoceroModule,
+    InformeTransversalModule,
     SoportesModule,
     CoordinacionModule,
     ImportacionFichasModule,

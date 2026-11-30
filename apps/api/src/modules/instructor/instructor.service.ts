@@ -1,10 +1,18 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuthUser } from '../../common/auth/auth.decorators';
 import { FichaAccessService } from '../../common/auth/ficha-access.service';
 import { ROLES_FICHA, type CodigoRolFicha } from '../../common/auth/roles.constants';
-import { normalizeText } from '../../common/utils/normalize';
-import type { ActualizarLineaBaseInstructorDto } from './instructor.dto';
+import {
+  normalizarNivelFormacion,
+  normalizarProgramaFormacion,
+  normalizeText,
+} from '../../common/utils/normalize';
+import type {
+  ActualizarLineaBaseInstructorDto,
+  LineaBaseRegistroFichaDto,
+  RegistrarFichaInstructorDto,
+} from './instructor.dto';
 
 @Injectable()
 export class InstructorService {
@@ -27,7 +35,7 @@ export class InstructorService {
         (await this.prisma.periodoReporte.findFirst({ orderBy: { fechaInicio: 'desc' } }));
 
     if (!periodo) {
-      return { periodo: null, fichas: [] };
+      return { periodo: null, fichas: [], analisisTransversalResumen: null };
     }
 
     const asignaciones = await this.prisma.asignacionFicha.findMany({
@@ -63,7 +71,7 @@ export class InstructorService {
     }
 
     const fichaIds = Array.from(porFicha.keys());
-    const [juicios, lineasBase] = fichaIds.length
+    const [juicios, lineasBase, informesVocero, informesTransversal, analisisTransversal] = fichaIds.length
       ? await Promise.all([
           this.prisma.juicioEvaluativo.findMany({
             where: { periodoId: periodo.id, fichaId: { in: fichaIds } },
@@ -78,19 +86,65 @@ export class InstructorService {
             where: { fichaId: { in: fichaIds } },
             orderBy: { createdAt: 'desc' },
           }),
+          this.prisma.informeVocero.findMany({
+            where: { periodoId: periodo.id, fichaId: { in: fichaIds } },
+            include: {
+              analisis: { select: { id: true, fortalezas: true, dificultades: true, acciones: true, analisisGeneral: true } },
+              _count: { select: { reportesCancelacion: true, condicionamientos: true } },
+              soportes: {
+                where: { vigente: true },
+                select: { id: true, tipoSoporte: true, estado: true, url: true },
+              },
+            },
+          }),
+          this.prisma.informeTransversal.findMany({
+            where: { periodoId: periodo.id, instructorId: user.id, fichaId: { in: fichaIds } },
+            include: {
+              _count: { select: { aprendicesPendientes: true } },
+              soportes: {
+                where: { vigente: true },
+                select: { id: true, tipoSoporte: true, estado: true, url: true },
+              },
+            },
+          }),
+          this.prisma.analisisTransversal.findUnique({
+            where: { periodoId_instructorId: { periodoId: periodo.id, instructorId: user.id } },
+            include: {
+              soportes: {
+                where: { tipoSoporte: 'ANALISIS_TRANSVERSAL', vigente: true },
+                select: { id: true, estado: true, url: true },
+                take: 1,
+              },
+            },
+          }),
         ])
-      : [[], []];
+      : [[], [], [], [], null];
 
     const juicioPorFicha = new Map(juicios.map((j) => [j.fichaId, j]));
+    const informeVoceroPorFicha = new Map(informesVocero.map((iv) => [iv.fichaId, iv]));
+    const informeTransvPorFicha = new Map(informesTransversal.map((it) => [it.fichaId, it]));
     const lineaBasePorFicha = new Map<string, (typeof lineasBase)[number]>();
     for (const lb of lineasBase) {
       if (!lineaBasePorFicha.has(lb.fichaId)) lineaBasePorFicha.set(lb.fichaId, lb);
     }
 
+    const tieneRolTransversalEnPeriodo = Array.from(porFicha.values()).some(({ roles }) =>
+      roles.some((r) => r === 'TRANSVERSAL' || r === 'COMPLEMENTARIO' || r === 'ETAPA_PRODUCTIVA'),
+    );
+
     const fichas = Array.from(porFicha.values()).map(({ ficha, roles }) => {
       const juicio = juicioPorFicha.get(ficha.id) ?? null;
       const soporte = juicio?.soportes[0] ?? null;
       const lb = lineaBasePorFicha.get(ficha.id) ?? null;
+      const iv = informeVoceroPorFicha.get(ficha.id) ?? null;
+      const it = informeTransvPorFicha.get(ficha.id) ?? null;
+      const tieneAnalisis = Boolean(
+        iv?.analisis &&
+          (iv.analisis.fortalezas ||
+            iv.analisis.dificultades ||
+            iv.analisis.acciones ||
+            iv.analisis.analisisGeneral),
+      );
       return {
         ficha: {
           id: ficha.id,
@@ -119,6 +173,24 @@ export class InstructorService {
               estado: soporte.estado,
               observacionRevision: soporte.observacionRevision,
               revisadoEn: soporte.revisadoEn,
+            }
+          : null,
+        informeVoceroResumen: iv
+          ? {
+              estado: iv.estado,
+              totalCancelaciones: iv._count.reportesCancelacion,
+              totalCondicionamientos: iv._count.condicionamientos,
+              tieneAnalisis,
+              totalSoportesVigentes: iv.soportes.length,
+              updatedAt: iv.updatedAt,
+            }
+          : null,
+        informeTransversalResumen: it
+          ? {
+              estado: it.estado,
+              totalAprendicesPendientes: it._count.aprendicesPendientes,
+              totalSoportesVigentes: it.soportes.length,
+              updatedAt: it.updatedAt,
             }
           : null,
         lineaBase: lb
@@ -155,6 +227,14 @@ export class InstructorService {
         nombre: periodo.nombre,
         estado: periodo.estado,
       },
+      analisisTransversalResumen: tieneRolTransversalEnPeriodo
+        ? {
+            estado: analisisTransversal ? analisisTransversal.estado : ('SIN_DILIGENCIAR' as const),
+            tieneSoporte: Boolean(analisisTransversal?.soportes[0]),
+            estadoSoporte: analisisTransversal?.soportes[0]?.estado ?? null,
+            updatedAt: analisisTransversal?.updatedAt ?? null,
+          }
+        : null,
       fichas,
     };
   }
@@ -203,36 +283,58 @@ export class InstructorService {
       revisadoEn: new Date(),
     };
 
-    const lb = existente
-      ? await this.prisma.lineaBaseFicha.update({
-          where: { id: existente.id },
-          data: dataUpdate,
-        })
-      : await this.prisma.lineaBaseFicha.create({
-          data: {
-            fichaId,
-            fuente: 'REGISTRO_INSTRUCTOR',
-            filaExcel: 0,
-            programaEnFuente: ficha.programaFormacion,
-            nivelEnFuente: ficha.nivelFormacion,
-            voceroCoincidencia: 'MANUAL',
-            etapaPracticaCoincidencia: 'MANUAL',
-            matriculados: dto.matriculados ?? null,
-            retirados: dto.retirados ?? null,
-            cancelados: dto.cancelados ?? null,
-            enFormacion: dto.enFormacion ?? null,
-            enProcesoCancelacion: dto.enProcesoCancelacion ?? null,
-            participando: dto.participando ?? null,
-            fechaCorte: fechaCorte ?? null,
-            observacionRevision: normalizeText(dto.observacionRevision),
-            alertas: [],
-            requiereRevision: false,
-            estadoRevision: 'REVISADO',
-            importadoPorId: user.id,
-            revisadoPorId: user.id,
-            revisadoEn: new Date(),
-          },
-        });
+    const lb = await this.prisma.$transaction(async (tx) => {
+      const saved = existente
+        ? await tx.lineaBaseFicha.update({
+            where: { id: existente.id },
+            data: dataUpdate,
+          })
+        : await tx.lineaBaseFicha.create({
+            data: {
+              fichaId,
+              fuente: 'REGISTRO_INSTRUCTOR',
+              filaExcel: 0,
+              programaEnFuente: ficha.programaFormacion,
+              nivelEnFuente: ficha.nivelFormacion,
+              voceroCoincidencia: 'MANUAL',
+              etapaPracticaCoincidencia: 'MANUAL',
+              matriculados: dto.matriculados ?? null,
+              retirados: dto.retirados ?? null,
+              cancelados: dto.cancelados ?? null,
+              enFormacion: dto.enFormacion ?? null,
+              enProcesoCancelacion: dto.enProcesoCancelacion ?? null,
+              participando: dto.participando ?? null,
+              fechaCorte: fechaCorte ?? null,
+              observacionRevision: normalizeText(dto.observacionRevision),
+              alertas: [],
+              requiereRevision: false,
+              estadoRevision: 'REVISADO',
+              importadoPorId: user.id,
+              revisadoPorId: user.id,
+              revisadoEn: new Date(),
+            },
+          });
+
+      await tx.historialEstadisticaFicha.create({
+        data: {
+          fichaId,
+          periodoId,
+          lineaBaseId: saved.id,
+          origen: 'ACTUALIZACION_INSTRUCTOR',
+          fechaCorte: saved.fechaCorte,
+          matriculados: saved.matriculados,
+          retirados: saved.retirados,
+          cancelados: saved.cancelados,
+          enFormacion: saved.enFormacion,
+          enProcesoCancelacion: saved.enProcesoCancelacion,
+          participando: saved.participando,
+          observacion: saved.observacionRevision,
+          registradoPorId: user.id,
+        },
+      });
+
+      return saved;
+    });
 
     return {
       id: lb.id,
@@ -248,4 +350,225 @@ export class InstructorService {
       updatedAt: lb.updatedAt,
     };
   }
+
+  /**
+   * Registro manual de una ficha por el propio instructor.
+   * - Si el número de ficha no existe, se crea (con programa/nivel normalizados).
+   * - Si ya existe, NO se duplica ni se sobrescriben sus datos: solo se vincula
+   *   al instructor con el rol elegido.
+   * - La asignación queda activa de inmediato (asignadaPorId = el mismo instructor,
+   *   lo que permite a Coordinación identificar los autorregistros).
+   * - Las estadísticas de línea base solo se crean si la ficha aún no tiene una.
+   */
+  async registrarFicha(user: AuthUser, dto: RegistrarFichaInstructorDto) {
+    const numero = dto.numero.trim();
+
+    const resultado = await this.prisma.$transaction(async (tx) => {
+      const [periodo, rol] = await Promise.all([
+        tx.periodoReporte.findUnique({ where: { id: dto.periodoId } }),
+        tx.rol.findFirst({ where: { codigo: dto.rol, ambito: 'FICHA', activo: true } }),
+      ]);
+      if (!periodo) throw new NotFoundException('Periodo de reporte no encontrado.');
+      if (periodo.estado !== 'ABIERTO') {
+        throw new BadRequestException('El periodo de reporte está cerrado; no se pueden registrar fichas.');
+      }
+      if (!rol) throw new BadRequestException(`Rol de ficha inválido o inactivo: ${dto.rol}`);
+
+      let ficha = await tx.ficha.findUnique({ where: { numero } });
+      const fichaExistente = Boolean(ficha);
+
+      if (ficha) {
+        if (ficha.estado !== 'ACTIVA') {
+          throw new ConflictException(
+            `La ficha ${numero} existe pero está inactiva. Solicita a Coordinación que la reactive.`,
+          );
+        }
+      } else {
+        try {
+          ficha = await tx.ficha.create({
+            data: {
+              numero,
+              programaFormacion: normalizarProgramaFormacion(dto.programaFormacion),
+              nivelFormacion: normalizarNivelFormacion(dto.nivelFormacion),
+              jornada: normalizeText(dto.jornada),
+              sede: normalizeText(dto.sede),
+            },
+          });
+        } catch (e) {
+          if (isUniqueViolation(e)) {
+            throw new ConflictException('Otra persona registró esta ficha al mismo tiempo. Intenta de nuevo.');
+          }
+          throw e;
+        }
+      }
+
+      const asignacionPrevia = await tx.asignacionFicha.findUnique({
+        where: {
+          usuarioId_fichaId_periodoId_rolId: {
+            usuarioId: user.id,
+            fichaId: ficha.id,
+            periodoId: periodo.id,
+            rolId: rol.id,
+          },
+        },
+      });
+      if (asignacionPrevia?.activa) {
+        throw new ConflictException(
+          `Ya tienes asignada la ficha ${numero} con el rol ${rol.nombre} en el periodo ${periodo.codigo}.`,
+        );
+      }
+
+      if (dto.rol === 'VOCERO') {
+        const otroVocero = await tx.asignacionFicha.findFirst({
+          where: {
+            fichaId: ficha.id,
+            periodoId: periodo.id,
+            rol: { codigo: 'VOCERO' },
+            activa: true,
+            usuarioId: { not: user.id },
+          },
+          include: { usuario: { select: { nombreCompleto: true } } },
+        });
+        if (otroVocero) {
+          throw new ConflictException(
+            `La ficha ${numero} ya tiene vocero activo en el periodo (${otroVocero.usuario.nombreCompleto}). Comunícate con Coordinación.`,
+          );
+        }
+      }
+
+      const asignacion = asignacionPrevia
+        ? await tx.asignacionFicha.update({
+            where: { id: asignacionPrevia.id },
+            data: { activa: true, asignadaPorId: user.id },
+          })
+        : await tx.asignacionFicha.create({
+            data: {
+              usuarioId: user.id,
+              fichaId: ficha.id,
+              periodoId: periodo.id,
+              rolId: rol.id,
+              asignadaPorId: user.id,
+            },
+          });
+
+      // Línea base: solo si se enviaron datos y la ficha no tiene una registrada.
+      let lineaBaseCreada = false;
+      let lineaBaseOmitida = false;
+      const lbDto = dto.lineaBase;
+      if (lbDto && tieneDatosLineaBase(lbDto)) {
+        const lbExistente = await tx.lineaBaseFicha.findFirst({ where: { fichaId: ficha.id } });
+        if (lbExistente) {
+          lineaBaseOmitida = true;
+        } else {
+          const nuevaLb = await tx.lineaBaseFicha.create({
+            data: {
+              fichaId: ficha.id,
+              fuente: 'REGISTRO_INSTRUCTOR',
+              filaExcel: 0,
+              programaEnFuente: ficha.programaFormacion,
+              nivelEnFuente: ficha.nivelFormacion,
+              voceroCoincidencia: 'MANUAL',
+              etapaPracticaCoincidencia: 'MANUAL',
+              matriculados: lbDto.matriculados ?? null,
+              retirados: lbDto.retirados ?? null,
+              cancelados: lbDto.cancelados ?? null,
+              enFormacion: lbDto.enFormacion ?? null,
+              enProcesoCancelacion: lbDto.enProcesoCancelacion ?? null,
+              participando: lbDto.participando ?? null,
+              fechaCorte: toDate(lbDto.fechaCorte),
+              inicioLectiva: toDate(lbDto.inicioLectiva),
+              finLectiva: toDate(lbDto.finLectiva),
+              finProductiva: toDate(lbDto.finProductiva),
+              finFicha: toDate(lbDto.finFicha),
+              observacionRevision: normalizeText(lbDto.observacionRevision),
+              alertas: [],
+              requiereRevision: false,
+              estadoRevision: 'REVISADO',
+              importadoPorId: user.id,
+              revisadoPorId: user.id,
+              revisadoEn: new Date(),
+            },
+          });
+          await tx.historialEstadisticaFicha.create({
+            data: {
+              fichaId: ficha.id,
+              periodoId: periodo.id,
+              lineaBaseId: nuevaLb.id,
+              origen: 'REGISTRO_INSTRUCTOR',
+              fechaCorte: nuevaLb.fechaCorte,
+              matriculados: nuevaLb.matriculados,
+              retirados: nuevaLb.retirados,
+              cancelados: nuevaLb.cancelados,
+              enFormacion: nuevaLb.enFormacion,
+              enProcesoCancelacion: nuevaLb.enProcesoCancelacion,
+              participando: nuevaLb.participando,
+              observacion: nuevaLb.observacionRevision,
+              registradoPorId: user.id,
+            },
+          });
+          lineaBaseCreada = true;
+        }
+      }
+
+      return { ficha, periodo, rol, asignacion, fichaExistente, lineaBaseCreada, lineaBaseOmitida };
+    });
+
+    const avisos: string[] = [];
+    if (resultado.fichaExistente) {
+      avisos.push(
+        `La ficha ${numero} ya existía en el sistema; se conservaron sus datos (${resultado.ficha.programaFormacion}) y se te vinculó con el rol elegido.`,
+      );
+    }
+    if (resultado.lineaBaseOmitida) {
+      avisos.push(
+        'La ficha ya tenía estadísticas de línea base; no se sobrescribieron. Puedes ajustarlas con «Editar estadísticas».',
+      );
+    }
+
+    return {
+      fichaCreada: !resultado.fichaExistente,
+      lineaBaseCreada: resultado.lineaBaseCreada,
+      avisos,
+      ficha: {
+        id: resultado.ficha.id,
+        numero: resultado.ficha.numero,
+        programaFormacion: resultado.ficha.programaFormacion,
+        nivelFormacion: resultado.ficha.nivelFormacion,
+        jornada: resultado.ficha.jornada,
+        sede: resultado.ficha.sede,
+      },
+      asignacion: {
+        id: resultado.asignacion.id,
+        periodoId: resultado.periodo.id,
+        periodoCodigo: resultado.periodo.codigo,
+        rol: resultado.rol.codigo as CodigoRolFicha,
+      },
+    };
+  }
+}
+
+function isUniqueViolation(e: unknown): boolean {
+  return typeof e === 'object' && e !== null && (e as { code?: string }).code === 'P2002';
+}
+
+function toDate(value: string | null | undefined): Date | null {
+  return value ? new Date(`${value}T00:00:00Z`) : null;
+}
+
+function tieneDatosLineaBase(lb: LineaBaseRegistroFichaDto): boolean {
+  const valores = [
+    lb.matriculados,
+    lb.retirados,
+    lb.cancelados,
+    lb.enFormacion,
+    lb.enProcesoCancelacion,
+    lb.participando,
+    lb.fechaCorte,
+    lb.inicioLectiva,
+    lb.finLectiva,
+    lb.finProductiva,
+    lb.finFicha,
+    normalizeText(lb.observacionRevision),
+  ];
+  return valores.some((v) => v !== null && v !== undefined && v !== '');
 }

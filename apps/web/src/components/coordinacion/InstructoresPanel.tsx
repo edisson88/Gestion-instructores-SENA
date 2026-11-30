@@ -387,16 +387,23 @@ export function InstructoresPanel({
                         </Typography>
                       ) : (
                         <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
-                          {asigs.map((a) => (
-                            <Chip
-                              key={a.id}
-                              size="small"
-                              color={a.rol.codigo === 'VOCERO' ? 'secondary' : 'primary'}
-                              variant={a.rol.codigo === 'VOCERO' ? 'filled' : 'outlined'}
-                              label={`${a.ficha.numero} · ${a.rol.nombre}`}
-                              onDelete={() => desactivarAsignacion(a)}
-                            />
-                          ))}
+                          {asigs.map((a) => {
+                            const autorregistro = a.asignadaPorId === a.usuarioId;
+                            return (
+                              <Tooltip
+                                key={a.id}
+                                title={autorregistro ? 'Ficha registrada por el propio instructor' : ''}
+                              >
+                                <Chip
+                                  size="small"
+                                  color={a.rol.codigo === 'VOCERO' ? 'secondary' : 'primary'}
+                                  variant={a.rol.codigo === 'VOCERO' ? 'filled' : 'outlined'}
+                                  label={`${a.ficha.numero} · ${a.rol.nombre}${autorregistro ? ' · Autorregistro' : ''}`}
+                                  onDelete={() => desactivarAsignacion(a)}
+                                />
+                              </Tooltip>
+                            );
+                          })}
                         </Stack>
                       )}
                     </TableCell>
