@@ -13,7 +13,7 @@ const KEY_LEN = 64;
 const SALT_LEN = 16;
 const MAX_MEM = 128 * N * R * 2;
 
-export const PASSWORD_MIN_LENGTH = 10;
+export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 
 function scrypt(password: string, salt: Buffer, keylen: number, opts: ScryptOptions): Promise<Buffer> {

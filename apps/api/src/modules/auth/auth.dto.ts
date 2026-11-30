@@ -21,9 +21,9 @@ export class CambiarPasswordDto {
   @MaxLength(128)
   passwordActual!: string;
 
-  @ApiProperty({ format: 'password', description: 'Mínimo 10 caracteres, con letras y números.' })
+  @ApiProperty({ format: 'password', description: 'Mínimo 8 caracteres, con letras y números.' })
   @IsString()
-  @MinLength(10, { message: 'La contraseña debe tener al menos 10 caracteres.' })
+  @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres.' })
   @MaxLength(128)
   passwordNueva!: string;
 }

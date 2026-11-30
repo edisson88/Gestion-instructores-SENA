@@ -5,6 +5,7 @@ import {
   IsArray,
   IsEmail,
   IsEnum,
+  IsIn,
   IsOptional,
   IsString,
   Matches,
@@ -12,7 +13,8 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { EstadoUsuario, RolSistema, TipoDocumento } from '../../generated/prisma/enums';
+import { EstadoUsuario, TipoDocumento } from '../../generated/prisma/enums';
+import { ROLES_SISTEMA, type CodigoRolSistema } from '../../common/auth/roles.constants';
 
 export class PerfilInstructorDto {
   @ApiProperty({ enum: TipoDocumento })
@@ -49,13 +51,13 @@ export class CrearUsuarioDto {
   @MaxLength(150)
   nombreCompleto!: string;
 
-  @ApiProperty({ enum: RolSistema, default: RolSistema.INSTRUCTOR })
-  @IsEnum(RolSistema)
-  rolSistema!: RolSistema;
+  @ApiProperty({ enum: ROLES_SISTEMA, default: 'INSTRUCTOR' })
+  @IsIn(ROLES_SISTEMA)
+  rolSistema!: CodigoRolSistema;
 
   @ApiProperty({ format: 'password', description: 'Contraseña temporal; el usuario deberá cambiarla al ingresar.' })
   @IsString()
-  @MinLength(10)
+  @MinLength(8)
   @MaxLength(128)
   passwordTemporal!: string;
 
@@ -72,10 +74,10 @@ export class ActualizarUsuarioDto {
   @IsEnum(EstadoUsuario)
   estado?: EstadoUsuario;
 
-  @ApiPropertyOptional({ enum: RolSistema })
+  @ApiPropertyOptional({ enum: ROLES_SISTEMA })
   @IsOptional()
-  @IsEnum(RolSistema)
-  rolSistema?: RolSistema;
+  @IsIn(ROLES_SISTEMA)
+  rolSistema?: CodigoRolSistema;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -88,7 +90,7 @@ export class ActualizarUsuarioDto {
 export class PasswordTemporalDto {
   @ApiProperty({ format: 'password' })
   @IsString()
-  @MinLength(10)
+  @MinLength(8)
   @MaxLength(128)
   passwordTemporal!: string;
 }

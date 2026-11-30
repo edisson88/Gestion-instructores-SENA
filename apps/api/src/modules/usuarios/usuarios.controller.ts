@@ -5,9 +5,9 @@ import { ActualizarUsuarioDto, CrearUsuarioDto, ImportacionInstructoresDto, Pass
 import { UsuariosService } from './usuarios.service';
 import { ImportacionInstructoresService } from './importacion-instructores.service';
 
-@ApiTags('Usuarios (coordinación)')
+@ApiTags('Usuarios (administración / coordinación)')
 @ApiBearerAuth()
-@Roles('COORDINACION')
+@Roles('ADMIN', 'COORDINADOR')
 @Controller('usuarios')
 export class UsuariosController {
   constructor(
@@ -16,7 +16,7 @@ export class UsuariosController {
   ) {}
 
   @Get()
-  @ApiQuery({ name: 'rol', required: false, enum: ['COORDINACION', 'INSTRUCTOR'] })
+  @ApiQuery({ name: 'rol', required: false, enum: ['ADMIN', 'COORDINADOR', 'INSTRUCTOR'] })
   @ApiQuery({ name: 'q', required: false })
   @ApiOperation({ summary: 'Lista usuarios' })
   listar(@Query('rol') rol?: string, @Query('q') q?: string) {

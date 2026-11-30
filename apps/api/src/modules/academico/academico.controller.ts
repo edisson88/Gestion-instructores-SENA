@@ -11,6 +11,20 @@ import {
 } from './academico.dto';
 import { AcademicoService } from './academico.service';
 
+@ApiTags('Catálogo de roles')
+@ApiBearerAuth()
+@Controller('roles')
+export class RolesController {
+  constructor(private readonly svc: AcademicoService) {}
+
+  @Get()
+  @ApiQuery({ name: 'ambito', required: false, enum: ['SISTEMA', 'FICHA'] })
+  @ApiOperation({ summary: 'Lista los roles activos del catálogo (SISTEMA y FICHA)' })
+  listar(@Query('ambito') ambito?: string) {
+    return this.svc.listarRoles(ambito);
+  }
+}
+
 @ApiTags('Periodos de reporte')
 @ApiBearerAuth()
 @Controller('periodos')
@@ -23,14 +37,14 @@ export class PeriodosController {
     return this.svc.listarPeriodos();
   }
 
-  @Roles('COORDINACION')
+  @Roles('ADMIN', 'COORDINADOR')
   @Post()
   @ApiOperation({ summary: 'Crea un periodo de reporte' })
   crear(@Body() dto: CrearPeriodoDto) {
     return this.svc.crearPeriodo(dto);
   }
 
-  @Roles('COORDINACION')
+  @Roles('ADMIN', 'COORDINADOR')
   @Patch(':id')
   @ApiOperation({ summary: 'Abre o cierra un periodo' })
   actualizar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ActualizarPeriodoDto) {
@@ -38,9 +52,9 @@ export class PeriodosController {
   }
 }
 
-@ApiTags('Fichas (coordinación)')
+@ApiTags('Fichas (administración / coordinación)')
 @ApiBearerAuth()
-@Roles('COORDINACION')
+@Roles('ADMIN', 'COORDINADOR')
 @Controller('fichas')
 export class FichasController {
   constructor(private readonly svc: AcademicoService) {}
@@ -65,9 +79,9 @@ export class FichasController {
   }
 }
 
-@ApiTags('Asignaciones (coordinación)')
+@ApiTags('Asignaciones (administración / coordinación)')
 @ApiBearerAuth()
-@Roles('COORDINACION')
+@Roles('ADMIN', 'COORDINADOR')
 @Controller('asignaciones')
 export class AsignacionesController {
   constructor(private readonly svc: AcademicoService) {}
@@ -86,7 +100,7 @@ export class AsignacionesController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Asigna un instructor a una ficha con rol VOCERO o TRANSVERSAL' })
+  @ApiOperation({ summary: 'Asigna un instructor a una ficha (VOCERO, TRANSVERSAL, COMPLEMENTARIO, ETAPA_PRODUCTIVA)' })
   crear(@CurrentUser() user: AuthUser, @Body() dto: CrearAsignacionDto) {
     return this.svc.crearAsignacion(user, dto);
   }

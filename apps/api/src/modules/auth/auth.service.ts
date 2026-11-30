@@ -16,7 +16,10 @@ export class AuthService {
   ) {}
 
   async login(email: string, password: string, meta: { ip?: string; userAgent?: string }) {
-    const usuario = await this.prisma.usuario.findUnique({ where: { email: normalizeEmail(email) } });
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { email: normalizeEmail(email) },
+      include: { rolSistema: true },
+    });
 
     // Se verifica siempre un hash (real o ficticio) para no revelar si el correo existe.
     const ok = await verifyPassword(password, usuario?.passwordHash ?? (await getDummyHash()));
@@ -47,7 +50,8 @@ export class AuthService {
         id: usuario.id,
         email: usuario.email,
         nombreCompleto: usuario.nombreCompleto,
-        rolSistema: usuario.rolSistema,
+        rolSistema: usuario.rolSistema.codigo,
+        rolSistemaNombre: usuario.rolSistema.nombre,
         debeCambiarPassword: usuario.debeCambiarPassword,
       },
     };
@@ -65,13 +69,22 @@ export class AuthService {
         id: true,
         email: true,
         nombreCompleto: true,
-        rolSistema: true,
+        rolSistema: { select: { id: true, codigo: true, nombre: true } },
         debeCambiarPassword: true,
         ultimoAcceso: true,
         perfilInstructor: { select: { tipoDocumento: true, numeroDocumento: true, telefono: true, areaFormacion: true } },
       },
     });
-    return usuario;
+    return {
+      id: usuario.id,
+      email: usuario.email,
+      nombreCompleto: usuario.nombreCompleto,
+      rolSistema: usuario.rolSistema.codigo,
+      rolSistemaNombre: usuario.rolSistema.nombre,
+      debeCambiarPassword: usuario.debeCambiarPassword,
+      ultimoAcceso: usuario.ultimoAcceso,
+      perfilInstructor: usuario.perfilInstructor,
+    };
   }
 
   async cambiarPassword(user: AuthUser, actual: string, nueva: string) {

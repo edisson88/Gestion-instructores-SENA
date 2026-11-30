@@ -18,6 +18,7 @@ import {
 import SchoolIcon from '@mui/icons-material/School';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { isGestionRole } from '@/lib/types';
 
 export default function LoginPage() {
   const { user, loading, login } = useAuth();
@@ -30,7 +31,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (!loading && user) {
       if (user.debeCambiarPassword) router.replace('/cambiar-password');
-      else if (user.rolSistema === 'COORDINACION') router.replace('/coordinacion');
+      else if (isGestionRole(user.rolSistema)) router.replace('/coordinacion');
       else router.replace('/instructor');
     }
   }, [user, loading, router]);
@@ -42,7 +43,7 @@ export default function LoginPage() {
     try {
       const logged = await login(email.trim(), password);
       if (logged.debeCambiarPassword) router.replace('/cambiar-password');
-      else if (logged.rolSistema === 'COORDINACION') router.replace('/coordinacion');
+      else if (isGestionRole(logged.rolSistema)) router.replace('/coordinacion');
       else router.replace('/instructor');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No fue posible iniciar sesión.');

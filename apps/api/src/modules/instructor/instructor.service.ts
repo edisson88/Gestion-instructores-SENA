@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuthUser } from '../../common/auth/auth.decorators';
-import type { RolAsignacion } from '../../generated/prisma/enums';
+import type { CodigoRolFicha } from '../../common/auth/roles.constants';
 
 @Injectable()
 export class InstructorService {
@@ -33,24 +33,26 @@ export class InstructorService {
       },
       include: {
         ficha: true,
+        rol: { select: { codigo: true } },
       },
-      orderBy: [{ ficha: { numero: 'asc' } }, { rol: 'asc' }],
+      orderBy: [{ ficha: { numero: 'asc' } }, { rol: { codigo: 'asc' } }],
     });
 
     const porFicha = new Map<
       string,
       {
         ficha: (typeof asignaciones)[number]['ficha'];
-        roles: RolAsignacion[];
+        roles: CodigoRolFicha[];
       }
     >();
 
     for (const a of asignaciones) {
+      const codigoRol = a.rol.codigo as CodigoRolFicha;
       const actual = porFicha.get(a.fichaId);
       if (actual) {
-        if (!actual.roles.includes(a.rol)) actual.roles.push(a.rol);
+        if (!actual.roles.includes(codigoRol)) actual.roles.push(codigoRol);
       } else {
-        porFicha.set(a.fichaId, { ficha: a.ficha, roles: [a.rol] });
+        porFicha.set(a.fichaId, { ficha: a.ficha, roles: [codigoRol] });
       }
     }
 

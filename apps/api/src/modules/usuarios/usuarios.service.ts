@@ -1,8 +1,15 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { hashPassword, validatePasswordPolicy } from '../../common/security/password';
 import { normalizeDocumento, normalizeEmail, normalizeText } from '../../common/utils/normalize';
 import type { AuthUser } from '../../common/auth/auth.decorators';
+import { ROLES_SISTEMA, type CodigoRolSistema } from '../../common/auth/roles.constants';
 import { ActualizarUsuarioDto, CrearUsuarioDto } from './usuarios.dto';
 import type { Prisma } from '../../generated/prisma/client';
 
@@ -10,7 +17,7 @@ export const usuarioPublicSelect = {
   id: true,
   email: true,
   nombreCompleto: true,
-  rolSistema: true,
+  rolSistema: { select: { id: true, codigo: true, nombre: true } },
   estado: true,
   debeCambiarPassword: true,
   ultimoAcceso: true,
@@ -25,9 +32,17 @@ export const usuarioPublicSelect = {
 export class UsuariosService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async obtenerRolSistema(codigo: CodigoRolSistema, tx: Prisma.TransactionClient = this.prisma) {
+    const rol = await tx.rol.findFirst({ where: { codigo, ambito: 'SISTEMA', activo: true } });
+    if (!rol) throw new BadRequestException(`Rol de sistema inválido o inactivo: ${codigo}`);
+    return rol;
+  }
+
   listar(filtro: { rol?: string; q?: string }) {
     const where: Prisma.UsuarioWhereInput = {};
-    if (filtro.rol === 'COORDINACION' || filtro.rol === 'INSTRUCTOR') where.rolSistema = filtro.rol;
+    if (filtro.rol && (ROLES_SISTEMA as readonly string[]).includes(filtro.rol)) {
+      where.rolSistema = { codigo: filtro.rol };
+    }
     if (filtro.q?.trim()) {
       const q = filtro.q.trim();
       where.OR = [
@@ -45,6 +60,9 @@ export class UsuariosService {
   }
 
   async crear(actor: AuthUser, dto: CrearUsuarioDto) {
+    if (dto.rolSistema === 'ADMIN' && actor.rolSistema !== 'ADMIN') {
+      throw new ForbiddenException('Solo un ADMIN puede crear cuentas con rol ADMIN.');
+    }
     const policy = validatePasswordPolicy(dto.passwordTemporal);
     if (policy) throw new BadRequestException(policy);
     if (dto.rolSistema === 'INSTRUCTOR' && !dto.perfil) {
@@ -52,12 +70,13 @@ export class UsuariosService {
     }
     const email = normalizeEmail(dto.email);
     await this.assertSinDuplicados(email, dto.perfil);
+    const rol = await this.obtenerRolSistema(dto.rolSistema);
 
     return this.prisma.usuario.create({
       data: {
         email,
         nombreCompleto: dto.nombreCompleto.trim(),
-        rolSistema: dto.rolSistema,
+        rolSistemaId: rol.id,
         passwordHash: await hashPassword(dto.passwordTemporal),
         debeCambiarPassword: true,
         creadoPorId: actor.id,
@@ -78,15 +97,22 @@ export class UsuariosService {
 
   async actualizar(actor: AuthUser, id: string, dto: ActualizarUsuarioDto) {
     if (id === actor.id && (dto.rolSistema !== undefined || dto.estado !== undefined)) {
-      // Nadie modifica su propio rol ni su propio estado.
       throw new ForbiddenException('No puede modificar su propio rol ni el estado de su cuenta.');
     }
-    await this.getOrThrow(id);
+    const existente = await this.getOrThrow(id);
+    if (
+      (existente.rolSistema.codigo === 'ADMIN' || dto.rolSistema === 'ADMIN') &&
+      actor.rolSistema !== 'ADMIN'
+    ) {
+      throw new ForbiddenException('Solo un ADMIN puede modificar o asignar el rol ADMIN.');
+    }
+
+    const rolNuevo = dto.rolSistema ? await this.obtenerRolSistema(dto.rolSistema) : undefined;
     const usuario = await this.prisma.usuario.update({
       where: { id },
       data: {
         estado: dto.estado,
-        rolSistema: dto.rolSistema,
+        rolSistemaId: rolNuevo?.id,
         nombreCompleto: dto.nombreCompleto?.trim(),
       },
       select: usuarioPublicSelect,
@@ -99,7 +125,10 @@ export class UsuariosService {
     if (id === actor.id) throw new ForbiddenException('Use "cambiar contraseña" para su propia cuenta.');
     const policy = validatePasswordPolicy(password);
     if (policy) throw new BadRequestException(policy);
-    await this.getOrThrow(id);
+    const objetivo = await this.getOrThrow(id);
+    if (objetivo.rolSistema.codigo === 'ADMIN' && actor.rolSistema !== 'ADMIN') {
+      throw new ForbiddenException('Solo un ADMIN puede restablecer la contraseña de otro ADMIN.');
+    }
     await this.prisma.usuario.update({
       where: { id },
       data: { passwordHash: await hashPassword(password), debeCambiarPassword: true },
@@ -124,7 +153,10 @@ export class UsuariosService {
   }
 
   private async getOrThrow(id: string) {
-    const u = await this.prisma.usuario.findUnique({ where: { id } });
+    const u = await this.prisma.usuario.findUnique({
+      where: { id },
+      include: { rolSistema: true },
+    });
     if (!u) throw new NotFoundException('Usuario no encontrado.');
     return u;
   }

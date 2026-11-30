@@ -6,6 +6,7 @@ import { Alert, Box, Button, Card, CardContent, Container, Stack, TextField, Typ
 import { AppShell } from '@/components/AppShell';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { isGestionRole } from '@/lib/types';
 
 export default function CambiarPasswordPage() {
   const { user, loading, refreshMe } = useAuth();
@@ -31,7 +32,7 @@ export default function CambiarPasswordPage() {
     try {
       await api.cambiarPassword(actual, nueva);
       const updated = await refreshMe();
-      if (updated?.rolSistema === 'COORDINACION') router.replace('/coordinacion');
+      if (isGestionRole(updated?.rolSistema)) router.replace('/coordinacion');
       else router.replace('/instructor');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No fue posible actualizar la contraseña.');
@@ -51,7 +52,7 @@ export default function CambiarPasswordPage() {
                   Actualiza tu contraseña
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Tu cuenta tiene una contraseña temporal. Define una nueva (mínimo 10 caracteres, combinando letras y números) para continuar.
+                  Tu cuenta tiene una contraseña temporal. Define una nueva (mínimo 8 caracteres, combinando letras y números) para continuar.
                 </Typography>
               </Box>
               {error && <Alert severity="error">{error}</Alert>}

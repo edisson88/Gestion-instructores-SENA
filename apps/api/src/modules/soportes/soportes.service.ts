@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { FichaAccessService } from '../../common/auth/ficha-access.service';
+import { ROLES_FICHA } from '../../common/auth/roles.constants';
 import { normalizeText, validateSupportUrl } from '../../common/utils/normalize';
 import type { AuthUser } from '../../common/auth/auth.decorators';
 import { CrearSoporteDto, RevisarSoporteDto } from './soportes.dto';
@@ -31,7 +32,7 @@ export class SoportesService {
 
   async registrarEnFicha(user: AuthUser, fichaId: string, periodoId: string, dto: CrearSoporteDto) {
     const { periodo } = await this.access.ensureFichaYPeriodo(fichaId, periodoId);
-    await this.access.assertPuedeEditar(user, fichaId, periodoId, ['VOCERO', 'TRANSVERSAL']);
+    await this.access.assertPuedeEditar(user, fichaId, periodoId, ROLES_FICHA);
     if (periodo.estado !== 'ABIERTO') {
       throw new BadRequestException('El periodo está cerrado.');
     }

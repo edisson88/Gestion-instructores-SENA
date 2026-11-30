@@ -30,7 +30,7 @@ import {
 } from '@/components/StatusChips';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
-import type { EstadoInforme, JuicioDetalleResponse } from '@/lib/types';
+import { isGestionRole, type EstadoInforme, type JuicioDetalleResponse } from '@/lib/types';
 
 function parseOptionalInt(value: string): { ok: true; value: number | null } | { ok: false; error: string } {
   const trimmed = value.trim();
@@ -151,7 +151,7 @@ function JuiciosFormContent() {
         <Box>
           <Button
             component={Link}
-            href={user.rolSistema === 'COORDINACION' ? '/coordinacion' : '/instructor'}
+            href={isGestionRole(user.rolSistema) ? '/coordinacion' : '/instructor'}
             startIcon={<ArrowBackIcon />}
             size="small"
           >

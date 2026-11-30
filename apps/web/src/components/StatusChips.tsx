@@ -21,13 +21,20 @@ export function EstadoSoporteChip({ estado }: { estado: EstadoSoporte | null }) 
   return <Chip size="small" color="info" label="Pendiente de revisión" />;
 }
 
+const ROL_FICHA_LABEL: Record<RolAsignacion, string> = {
+  VOCERO: 'Vocero',
+  TRANSVERSAL: 'Transversal',
+  COMPLEMENTARIO: 'Complementario',
+  ETAPA_PRODUCTIVA: 'Etapa Productiva',
+};
+
 export function RolAsignacionChip({ rol }: { rol: RolAsignacion }) {
   return (
     <Chip
       size="small"
-      color={rol === 'VOCERO' ? 'secondary' : 'default'}
+      color={rol === 'VOCERO' ? 'secondary' : rol === 'ETAPA_PRODUCTIVA' ? 'info' : 'default'}
       variant={rol === 'VOCERO' ? 'filled' : 'outlined'}
-      label={rol === 'VOCERO' ? 'Vocero' : 'Transversal'}
+      label={ROL_FICHA_LABEL[rol] ?? rol}
     />
   );
 }

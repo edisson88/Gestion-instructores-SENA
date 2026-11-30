@@ -19,12 +19,12 @@ Sin Hasura, sin Supabase, sin GraphQL y sin almacenamiento de archivos en el ser
 
 ## Reglas de Producto y Supuestos de Dominio
 
-1. **Roles y autorización:**
-   - A nivel de sistema existen `COORDINACION` e `INSTRUCTOR`.
-   - Por ficha y periodo, un instructor puede tener asignación `VOCERO` y/o `TRANSVERSAL` (puede tener roles distintos en fichas distintas).
-   - **Supuesto de dominio:** cada ficha tiene a lo sumo un `VOCERO` activo por periodo; puede tener múltiples `TRANSVERSAL`.
-   - **Supuesto de dominio (Etapa 1):** cualquier instructor con asignación activa en la ficha (`VOCERO` o `TRANSVERSAL`) puede consultar y diligenciar los **Juicios evaluativos en SOFIA Plus** de esa ficha mientras el periodo esté `ABIERTO`. La API rechaza cualquier acceso de instructores no asignados (ocultar botones en la web no se considera autorización).
-   - Ningún usuario puede modificar su propio rol ni estado.
+1. **Catálogo de roles (`roles`) y autorización:**
+   - **Roles de sistema (`ambito = 'SISTEMA'`):** `ADMIN` (administración total), `COORDINADOR` (coordinación académica) e `INSTRUCTOR` (acceso sobre sus fichas asignadas).
+   - **Roles por ficha y periodo (`ambito = 'FICHA'`):** `VOCERO`, `TRANSVERSAL`, `COMPLEMENTARIO` y `ETAPA_PRODUCTIVA` (un instructor puede tener roles distintos en fichas distintas).
+   - **Supuesto de dominio:** cada ficha tiene a lo sumo un `VOCERO` activo por periodo; puede tener múltiples instructores en los demás roles.
+   - **Supuesto de dominio (Etapa 1):** cualquier instructor con asignación activa en la ficha (`VOCERO`, `TRANSVERSAL`, `COMPLEMENTARIO` o `ETAPA_PRODUCTIVA`) puede consultar y diligenciar los **Juicios evaluativos en SOFIA Plus** de esa ficha mientras el periodo esté `ABIERTO`. La API rechaza cualquier acceso de instructores no asignados (ocultar botones en la web no se considera autorización).
+   - Ningún usuario puede modificar su propio rol ni estado, y solo `ADMIN` puede crear o modificar cuentas `ADMIN`.
 2. **Solicitudes de registro:** un instructor sin credenciales puede registrarse desde `/solicitar-acceso`. La solicitud queda en estado `PENDIENTE` y **no otorga acceso** hasta que Coordinación la apruebe, cree la cuenta con contraseña temporal y asigne sus fichas.
 3. **Diligenciamiento manual:** no se importan ni procesan archivos Excel en el MVP.
 4. **Soportes en OneDrive institucional:** la webapp solo guarda URLs `HTTPS` (validadas en API y BD con `CHECK`) y su historial de revisión (`PENDIENTE`, `VERIFICADO`, `DEVUELTO`, revisor, fecha y observación). No se integra con Microsoft Graph ni se almacenan archivos. Abrir el vínculo no equivale a verificar permisos.

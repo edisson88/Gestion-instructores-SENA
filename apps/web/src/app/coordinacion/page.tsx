@@ -42,11 +42,12 @@ import {
 } from '@/components/StatusChips';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
-import type {
-  CoordinacionDashboardResponse,
-  CoordinacionFichaRow,
-  Periodo,
-  SolicitudRegistroItem,
+import {
+  isGestionRole,
+  type CoordinacionDashboardResponse,
+  type CoordinacionFichaRow,
+  type Periodo,
+  type SolicitudRegistroItem,
 } from '@/lib/types';
 
 export default function CoordinacionDashboardPage() {
@@ -80,7 +81,7 @@ export default function CoordinacionDashboardPage() {
     if (authLoading) return;
     if (!user) router.replace('/login');
     else if (user.debeCambiarPassword) router.replace('/cambiar-password');
-    else if (user.rolSistema !== 'COORDINACION') router.replace('/instructor');
+    else if (!isGestionRole(user.rolSistema)) router.replace('/instructor');
   }, [user, authLoading, router]);
 
   const cargar = useCallback(async (selectedPeriodoId?: string) => {
@@ -106,7 +107,7 @@ export default function CoordinacionDashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (!authLoading && user?.rolSistema === 'COORDINACION' && !user.debeCambiarPassword) {
+    if (!authLoading && isGestionRole(user?.rolSistema) && !user?.debeCambiarPassword) {
       void cargar(periodoId || undefined);
     }
   }, [authLoading, user, periodoId, cargar]);
@@ -156,7 +157,7 @@ export default function CoordinacionDashboardPage() {
     }
   };
 
-  if (authLoading || !user || user.rolSistema !== 'COORDINACION') return null;
+  if (authLoading || !user || !isGestionRole(user.rolSistema)) return null;
 
   const m = dashboard?.metricas;
 
@@ -349,6 +350,16 @@ export default function CoordinacionDashboardPage() {
                             {row.transversales.length > 0 && (
                               <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                                 Transv.: {row.transversales.map((t) => t.nombreCompleto).join(', ')}
+                              </Typography>
+                            )}
+                            {row.complementarios && row.complementarios.length > 0 && (
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                Compl.: {row.complementarios.map((t) => t.nombreCompleto).join(', ')}
+                              </Typography>
+                            )}
+                            {row.etapaProductiva && row.etapaProductiva.length > 0 && (
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                E. Prod.: {row.etapaProductiva.map((t) => t.nombreCompleto).join(', ')}
                               </Typography>
                             )}
                           </TableCell>
@@ -588,7 +599,7 @@ export default function CoordinacionDashboardPage() {
             </Typography>
             {solDialog?.accion === 'APROBAR' && (
               <TextField
-                label="Contraseña temporal (mín. 10 caracteres, letras y números)"
+                label="Contraseña temporal (mín. 8 caracteres, letras y números)"
                 type="password"
                 value={solPassword}
                 onChange={(e) => setSolPassword(e.target.value)}

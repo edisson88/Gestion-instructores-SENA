@@ -2,8 +2,9 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { PrismaService } from '../../prisma/prisma.service';
 import { normalizeText } from '../../common/utils/normalize';
 import type { AuthUser } from '../../common/auth/auth.decorators';
+import type { CodigoRolFicha } from '../../common/auth/roles.constants';
 import type { Prisma } from '../../generated/prisma/client';
-import type { RolAsignacion } from '../../generated/prisma/enums';
+import type { AmbitoRol } from '../../generated/prisma/enums';
 import {
   ActualizarFichaDto,
   ActualizarPeriodoDto,
@@ -19,6 +20,17 @@ function isUniqueViolation(e: unknown): boolean {
 @Injectable()
 export class AcademicoService {
   constructor(private readonly prisma: PrismaService) {}
+
+  // ---------------- Catálogo de roles ----------------
+  listarRoles(ambito?: string) {
+    const filtro: AmbitoRol | undefined =
+      ambito === 'SISTEMA' || ambito === 'FICHA' ? (ambito as AmbitoRol) : undefined;
+    return this.prisma.rol.findMany({
+      where: { activo: true, ...(filtro ? { ambito: filtro } : {}) },
+      select: { id: true, codigo: true, nombre: true, ambito: true, descripcion: true },
+      orderBy: [{ ambito: 'asc' }, { nombre: 'asc' }],
+    });
+  }
 
   // ---------------- Periodos ----------------
   listarPeriodos() {
@@ -90,21 +102,24 @@ export class AcademicoService {
         usuario: { select: { id: true, nombreCompleto: true, email: true } },
         ficha: { select: { id: true, numero: true, programaFormacion: true } },
         periodo: { select: { id: true, codigo: true } },
+        rol: { select: { id: true, codigo: true, nombre: true } },
       },
-      orderBy: [{ ficha: { numero: 'asc' } }, { rol: 'asc' }],
+      orderBy: [{ ficha: { numero: 'asc' } }, { rol: { codigo: 'asc' } }],
     });
   }
 
   async crearAsignacion(actor: AuthUser, dto: CrearAsignacionDto, tx: Prisma.TransactionClient = this.prisma) {
-    const [usuario, ficha, periodo] = await Promise.all([
-      tx.usuario.findUnique({ where: { id: dto.usuarioId } }),
+    const [usuario, ficha, periodo, rol] = await Promise.all([
+      tx.usuario.findUnique({ where: { id: dto.usuarioId }, include: { rolSistema: true } }),
       tx.ficha.findUnique({ where: { id: dto.fichaId } }),
       tx.periodoReporte.findUnique({ where: { id: dto.periodoId } }),
+      tx.rol.findFirst({ where: { codigo: dto.rol, ambito: 'FICHA', activo: true } }),
     ]);
     if (!usuario) throw new NotFoundException('Usuario no encontrado.');
     if (!ficha) throw new NotFoundException('Ficha no encontrada.');
     if (!periodo) throw new NotFoundException('Periodo no encontrado.');
-    if (usuario.rolSistema !== 'INSTRUCTOR') {
+    if (!rol) throw new BadRequestException(`Rol de ficha inválido o inactivo: ${dto.rol}`);
+    if (usuario.rolSistema.codigo !== 'INSTRUCTOR') {
       throw new BadRequestException('Solo se asignan fichas a cuentas de instructor.');
     }
     if (usuario.id === actor.id) throw new BadRequestException('No puede asignarse roles a sí mismo.');
@@ -112,22 +127,40 @@ export class AcademicoService {
 
     return tx.asignacionFicha.upsert({
       where: {
-        usuarioId_fichaId_periodoId_rol: {
+        usuarioId_fichaId_periodoId_rolId: {
           usuarioId: dto.usuarioId,
           fichaId: dto.fichaId,
           periodoId: dto.periodoId,
-          rol: dto.rol,
+          rolId: rol.id,
         },
       },
-      create: { ...dto, asignadaPorId: actor.id },
+      create: {
+        usuarioId: dto.usuarioId,
+        fichaId: dto.fichaId,
+        periodoId: dto.periodoId,
+        rolId: rol.id,
+        asignadaPorId: actor.id,
+      },
       update: { activa: true, asignadaPorId: actor.id },
+      include: { rol: { select: { id: true, codigo: true, nombre: true } } },
     });
   }
 
   async actualizarAsignacion(id: string, activa: boolean) {
-    const a = await this.prisma.asignacionFicha.findUnique({ where: { id } });
+    const a = await this.prisma.asignacionFicha.findUnique({
+      where: { id },
+      include: { rol: true },
+    });
     if (!a) throw new NotFoundException('Asignación no encontrada.');
-    if (activa) await this.assertVoceroUnico(this.prisma, a.fichaId, a.periodoId, a.rol, a.usuarioId);
+    if (activa) {
+      await this.assertVoceroUnico(
+        this.prisma,
+        a.fichaId,
+        a.periodoId,
+        a.rol.codigo as CodigoRolFicha,
+        a.usuarioId,
+      );
+    }
     return this.prisma.asignacionFicha.update({ where: { id }, data: { activa } });
   }
 
@@ -136,12 +169,18 @@ export class AcademicoService {
     tx: Prisma.TransactionClient,
     fichaId: string,
     periodoId: string,
-    rol: RolAsignacion,
+    rolCodigo: CodigoRolFicha,
     usuarioId: string,
   ) {
-    if (rol !== 'VOCERO') return;
+    if (rolCodigo !== 'VOCERO') return;
     const otro = await tx.asignacionFicha.findFirst({
-      where: { fichaId, periodoId, rol: 'VOCERO', activa: true, usuarioId: { not: usuarioId } },
+      where: {
+        fichaId,
+        periodoId,
+        rol: { codigo: 'VOCERO' },
+        activa: true,
+        usuarioId: { not: usuarioId },
+      },
       include: { usuario: { select: { nombreCompleto: true } } },
     });
     if (otro) {

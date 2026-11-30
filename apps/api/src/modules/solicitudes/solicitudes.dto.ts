@@ -5,6 +5,7 @@ import {
   IsArray,
   IsEmail,
   IsEnum,
+  IsIn,
   IsOptional,
   IsString,
   IsUUID,
@@ -13,7 +14,8 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { RolAsignacion, TipoDocumento } from '../../generated/prisma/enums';
+import { TipoDocumento } from '../../generated/prisma/enums';
+import { ROLES_FICHA, type CodigoRolFicha } from '../../common/auth/roles.constants';
 
 export class CrearSolicitudRegistroDto {
   @ApiProperty({ example: 'Laura Gómez Pérez' })
@@ -70,15 +72,15 @@ export class AsignacionInicialDto {
   @IsUUID()
   periodoId!: string;
 
-  @ApiProperty({ enum: RolAsignacion })
-  @IsEnum(RolAsignacion)
-  rol!: RolAsignacion;
+  @ApiProperty({ enum: ROLES_FICHA })
+  @IsIn(ROLES_FICHA)
+  rol!: CodigoRolFicha;
 }
 
 export class AprobarSolicitudDto {
   @ApiProperty({ format: 'password', description: 'Contraseña temporal que se entregará al instructor.' })
   @IsString()
-  @MinLength(10)
+  @MinLength(8)
   @MaxLength(128)
   passwordTemporal!: string;
 

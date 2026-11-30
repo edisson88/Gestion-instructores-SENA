@@ -21,7 +21,7 @@ export class SoportesController {
     return this.svc.registrarEnFicha(user, fichaId, periodoId, dto);
   }
 
-  @Roles('COORDINACION')
+  @Roles('ADMIN', 'COORDINADOR')
   @Patch('soportes/:id/revisar')
   @ApiOperation({ summary: 'Marca un soporte como VERIFICADO o DEVUELTO con observación (coordinación)' })
   revisar(

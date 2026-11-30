@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsDateString, IsEnum, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
-import { EstadoFicha, EstadoPeriodo, RolAsignacion } from '../../generated/prisma/enums';
+import { IsBoolean, IsDateString, IsEnum, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
+import { EstadoFicha, EstadoPeriodo } from '../../generated/prisma/enums';
+import { ROLES_FICHA, type CodigoRolFicha } from '../../common/auth/roles.constants';
 
 export class CrearPeriodoDto {
   @ApiProperty({ example: '2026-2' })
@@ -81,9 +82,9 @@ export class CrearAsignacionDto {
   @IsUUID()
   periodoId!: string;
 
-  @ApiProperty({ enum: RolAsignacion })
-  @IsEnum(RolAsignacion)
-  rol!: RolAsignacion;
+  @ApiProperty({ enum: ROLES_FICHA })
+  @IsIn(ROLES_FICHA)
+  rol!: CodigoRolFicha;
 }
 
 export class ActualizarAsignacionDto {

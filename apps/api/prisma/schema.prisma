@@ -24,16 +24,13 @@ datasource db {
 // Enumeraciones
 // -----------------------------------------------------------------------------
 
-/// Rol a nivel de sistema. COORDINACION administra; INSTRUCTOR solo ve lo asignado.
-enum RolSistema {
-  COORDINACION
-  INSTRUCTOR
-}
-
-/// Rol de un instructor en una ficha para un periodo concreto.
-enum RolAsignacion {
-  VOCERO
-  TRANSVERSAL
+/// Ámbito del rol en el catálogo `roles`:
+/// - SISTEMA: rol principal de la cuenta (ADMIN, COORDINADOR, INSTRUCTOR)
+/// - FICHA: rol asignado a un instructor en una ficha y periodo
+///   (VOCERO, TRANSVERSAL, COMPLEMENTARIO, ETAPA_PRODUCTIVA)
+enum AmbitoRol {
+  SISTEMA
+  FICHA
 }
 
 enum EstadoUsuario {
@@ -91,8 +88,27 @@ enum TipoSoporte {
 }
 
 // -----------------------------------------------------------------------------
-// Identidad, acceso y sesiones
+// Catálogo de roles, identidad, acceso y sesiones
 // -----------------------------------------------------------------------------
+
+model Rol {
+  id          String    @id @default(uuid()) @db.Uuid
+  /// Código canónico usado por la autorización (ADMIN, COORDINADOR, INSTRUCTOR,
+  /// VOCERO, TRANSVERSAL, COMPLEMENTARIO, ETAPA_PRODUCTIVA).
+  codigo      String    @unique
+  nombre      String
+  ambito      AmbitoRol
+  descripcion String?
+  activo      Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  usuarios     Usuario[]
+  asignaciones AsignacionFicha[]
+
+  @@index([ambito, activo])
+  @@map("roles")
+}
 
 model Usuario {
   id                  String        @id @default(uuid()) @db.Uuid
@@ -101,7 +117,7 @@ model Usuario {
   nombreCompleto      String        @map("nombre_completo")
   /// NULL = la cuenta aún no tiene contraseña (no puede iniciar sesión).
   passwordHash        String?       @map("password_hash")
-  rolSistema          RolSistema    @default(INSTRUCTOR) @map("rol_sistema")
+  rolSistemaId        String        @map("rol_sistema_id") @db.Uuid
   estado              EstadoUsuario @default(ACTIVO)
   debeCambiarPassword Boolean       @default(true) @map("debe_cambiar_password")
   ultimoAcceso        DateTime?     @map("ultimo_acceso")
@@ -109,8 +125,9 @@ model Usuario {
   createdAt           DateTime      @default(now()) @map("created_at")
   updatedAt           DateTime      @updatedAt @map("updated_at")
 
-  creadoPor Usuario?  @relation("UsuarioCreador", fields: [creadoPorId], references: [id], onDelete: SetNull)
-  creados   Usuario[] @relation("UsuarioCreador")
+  rolSistema Rol      @relation(fields: [rolSistemaId], references: [id], onDelete: Restrict)
+  creadoPor  Usuario? @relation("UsuarioCreador", fields: [creadoPorId], references: [id], onDelete: SetNull)
+  creados    Usuario[] @relation("UsuarioCreador")
 
   perfilInstructor PerfilInstructor?
   sesiones         Sesion[]
@@ -130,7 +147,7 @@ model Usuario {
   soportesRegistrados        VinculoSoporte[]      @relation("SoporteRegistrador")
   soportesRevisados          VinculoSoporte[]      @relation("SoporteRevisor")
 
-  @@index([rolSistema, estado])
+  @@index([rolSistemaId, estado])
   @@map("usuarios")
 }
 
@@ -252,23 +269,24 @@ model Ficha {
 
 /// Un instructor puede tener roles distintos en fichas distintas y por periodo.
 model AsignacionFicha {
-  id            String        @id @default(uuid()) @db.Uuid
-  usuarioId     String        @map("usuario_id") @db.Uuid
-  fichaId       String        @map("ficha_id") @db.Uuid
-  periodoId     String        @map("periodo_id") @db.Uuid
-  rol           RolAsignacion
-  activa        Boolean       @default(true)
-  asignadaPorId String?       @map("asignada_por_id") @db.Uuid
-  createdAt     DateTime      @default(now()) @map("created_at")
-  updatedAt     DateTime      @updatedAt @map("updated_at")
+  id            String   @id @default(uuid()) @db.Uuid
+  usuarioId     String   @map("usuario_id") @db.Uuid
+  fichaId       String   @map("ficha_id") @db.Uuid
+  periodoId     String   @map("periodo_id") @db.Uuid
+  rolId         String   @map("rol_id") @db.Uuid
+  activa        Boolean  @default(true)
+  asignadaPorId String?  @map("asignada_por_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
 
   usuario     Usuario        @relation("AsignacionInstructor", fields: [usuarioId], references: [id], onDelete: Cascade)
   asignadaPor Usuario?       @relation("AsignacionAutor", fields: [asignadaPorId], references: [id], onDelete: SetNull)
   ficha       Ficha          @relation(fields: [fichaId], references: [id], onDelete: Cascade)
   periodo     PeriodoReporte @relation(fields: [periodoId], references: [id], onDelete: Cascade)
+  rol         Rol            @relation(fields: [rolId], references: [id], onDelete: Restrict)
 
-  @@unique([usuarioId, fichaId, periodoId, rol])
-  @@index([fichaId, periodoId, rol, activa])
+  @@unique([usuarioId, fichaId, periodoId, rolId])
+  @@index([fichaId, periodoId, rolId, activa])
   @@index([usuarioId, periodoId, activa])
   @@map("asignaciones_ficha")
 }

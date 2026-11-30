@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { FichaAccessService } from '../../common/auth/ficha-access.service';
+import { ROLES_FICHA } from '../../common/auth/roles.constants';
 import { normalizeText, validateSupportUrl } from '../../common/utils/normalize';
 import type { AuthUser } from '../../common/auth/auth.decorators';
 import { GuardarJuicioEvaluativoDto } from './juicios.dto';
@@ -83,7 +84,7 @@ export class JuiciosService {
    */
   async guardar(user: AuthUser, fichaId: string, periodoId: string, dto: GuardarJuicioEvaluativoDto) {
     const { periodo } = await this.access.ensureFichaYPeriodo(fichaId, periodoId);
-    await this.access.assertPuedeEditar(user, fichaId, periodoId, ['VOCERO', 'TRANSVERSAL']);
+    await this.access.assertPuedeEditar(user, fichaId, periodoId, ROLES_FICHA);
 
     if (periodo.estado !== 'ABIERTO') {
       throw new BadRequestException('El periodo de reporte está cerrado y no admite ediciones.');

@@ -71,12 +71,20 @@ async function main() {
 
     const passwordHash = await hashPassword(demoPassword);
 
+    const [rolInstructor, rolVocero, rolTransversal, rolComplementario, rolEtapaProd] = await Promise.all([
+      prisma.rol.findFirstOrThrow({ where: { codigo: 'INSTRUCTOR', ambito: 'SISTEMA' } }),
+      prisma.rol.findFirstOrThrow({ where: { codigo: 'VOCERO', ambito: 'FICHA' } }),
+      prisma.rol.findFirstOrThrow({ where: { codigo: 'TRANSVERSAL', ambito: 'FICHA' } }),
+      prisma.rol.findFirstOrThrow({ where: { codigo: 'COMPLEMENTARIO', ambito: 'FICHA' } }),
+      prisma.rol.findFirstOrThrow({ where: { codigo: 'ETAPA_PRODUCTIVA', ambito: 'FICHA' } }),
+    ]);
+
     const inst1 = await prisma.usuario.upsert({
       where: { email: 'instructor.demo1@example.com' },
       create: {
         email: 'instructor.demo1@example.com',
         nombreCompleto: 'Andrea Martínez (Demo)',
-        rolSistema: 'INSTRUCTOR',
+        rolSistemaId: rolInstructor.id,
         estado: 'ACTIVO',
         passwordHash,
         debeCambiarPassword: false,
@@ -96,7 +104,7 @@ async function main() {
       create: {
         email: 'instructor.demo2@example.com',
         nombreCompleto: 'Carlos Rojas (Demo)',
-        rolSistema: 'INSTRUCTOR',
+        rolSistemaId: rolInstructor.id,
         estado: 'ACTIVO',
         passwordHash,
         debeCambiarPassword: false,
@@ -112,20 +120,21 @@ async function main() {
     });
 
     const asignaciones = [
-      { usuarioId: inst1.id, fichaId: fichas[0].id, periodoId: periodo.id, rol: 'VOCERO' as const },
-      { usuarioId: inst1.id, fichaId: fichas[1].id, periodoId: periodo.id, rol: 'TRANSVERSAL' as const },
-      { usuarioId: inst2.id, fichaId: fichas[1].id, periodoId: periodo.id, rol: 'VOCERO' as const },
-      { usuarioId: inst2.id, fichaId: fichas[2].id, periodoId: periodo.id, rol: 'VOCERO' as const },
+      { usuarioId: inst1.id, fichaId: fichas[0].id, periodoId: periodo.id, rolId: rolVocero.id },
+      { usuarioId: inst1.id, fichaId: fichas[1].id, periodoId: periodo.id, rolId: rolTransversal.id },
+      { usuarioId: inst2.id, fichaId: fichas[1].id, periodoId: periodo.id, rolId: rolVocero.id },
+      { usuarioId: inst2.id, fichaId: fichas[2].id, periodoId: periodo.id, rolId: rolComplementario.id },
+      { usuarioId: inst1.id, fichaId: fichas[2].id, periodoId: periodo.id, rolId: rolEtapaProd.id },
     ];
 
     for (const a of asignaciones) {
       await prisma.asignacionFicha.upsert({
         where: {
-          usuarioId_fichaId_periodoId_rol: {
+          usuarioId_fichaId_periodoId_rolId: {
             usuarioId: a.usuarioId,
             fichaId: a.fichaId,
             periodoId: a.periodoId,
-            rol: a.rol,
+            rolId: a.rolId,
           },
         },
         create: a,

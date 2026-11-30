@@ -15,6 +15,7 @@ import {
 import LogoutIcon from '@mui/icons-material/Logout';
 import SchoolIcon from '@mui/icons-material/School';
 import { useAuth } from '@/lib/auth-context';
+import { isGestionRole } from '@/lib/types';
 
 export function AppShell({
   title,
@@ -39,7 +40,7 @@ export function AppShell({
             direction="row"
             spacing={1}
             sx={{ alignItems: 'center', cursor: 'pointer', mr: 'auto' }}
-            onClick={() => router.push(user?.rolSistema === 'COORDINACION' ? '/coordinacion' : '/instructor')}
+            onClick={() => router.push(isGestionRole(user?.rolSistema) ? '/coordinacion' : '/instructor')}
           >
             <SchoolIcon sx={{ color: 'primary.light' }} />
             <Box>
@@ -66,8 +67,15 @@ export function AppShell({
               </Box>
               <Chip
                 size="small"
-                color="primary"
-                label={user.rolSistema === 'COORDINACION' ? 'Coordinación' : 'Instructor'}
+                color={user.rolSistema === 'ADMIN' ? 'warning' : 'primary'}
+                label={
+                  user.rolSistemaNombre ??
+                  (user.rolSistema === 'ADMIN'
+                    ? 'Administrador'
+                    : user.rolSistema === 'COORDINADOR'
+                      ? 'Coordinación'
+                      : 'Instructor')
+                }
               />
               <Button
                 color="inherit"

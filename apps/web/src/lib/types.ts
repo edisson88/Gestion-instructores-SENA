@@ -1,16 +1,21 @@
-export type RolSistema = 'COORDINACION' | 'INSTRUCTOR';
-export type RolAsignacion = 'VOCERO' | 'TRANSVERSAL';
+export type RolSistema = 'ADMIN' | 'COORDINADOR' | 'INSTRUCTOR';
+export type RolAsignacion = 'VOCERO' | 'TRANSVERSAL' | 'COMPLEMENTARIO' | 'ETAPA_PRODUCTIVA';
 export type EstadoInforme = 'BORRADOR' | 'ENVIADO';
 export type EstadoDiligenciamiento = 'SIN_DILIGENCIAR' | EstadoInforme;
 export type EstadoSoporte = 'PENDIENTE' | 'VERIFICADO' | 'DEVUELTO';
 export type EstadoPeriodo = 'ABIERTO' | 'CERRADO';
 export type TipoDocumento = 'CC' | 'CE' | 'TI' | 'PPT' | 'PASAPORTE' | 'OTRO';
 
+export function isGestionRole(rol: RolSistema | undefined): boolean {
+  return rol === 'ADMIN' || rol === 'COORDINADOR';
+}
+
 export interface AuthUser {
   id: string;
   email: string;
   nombreCompleto: string;
   rolSistema: RolSistema;
+  rolSistemaNombre?: string;
   debeCambiarPassword: boolean;
 }
 
@@ -93,6 +98,8 @@ export interface CoordinacionFichaRow {
   ficha: FichaResumen;
   vocero: { id: string; nombreCompleto: string; email: string } | null;
   transversales: { id: string; nombreCompleto: string; email: string }[];
+  complementarios?: { id: string; nombreCompleto: string; email: string }[];
+  etapaProductiva?: { id: string; nombreCompleto: string; email: string }[];
   estadoDiligenciamiento: EstadoDiligenciamiento;
   ultimaActualizacion: string | null;
   actualizadoPor: { id: string; nombreCompleto: string } | null;

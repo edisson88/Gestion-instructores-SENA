@@ -125,6 +125,9 @@ export class ImportacionInstructoresService {
     const vista = await this.previsualizar(filas);
     const crear = vista.filas.filter((r) => r.accion === 'CREAR');
     const creados = await this.prisma.$transaction(async (tx) => {
+      const rolInstructor = await tx.rol.findFirstOrThrow({
+        where: { codigo: 'INSTRUCTOR', ambito: 'SISTEMA', activo: true },
+      });
       const ids: string[] = [];
       for (const r of crear) {
         const original = filas[r.fila - 1];
@@ -132,7 +135,7 @@ export class ImportacionInstructoresService {
           data: {
             email: r.email,
             nombreCompleto: r.nombreCompleto,
-            rolSistema: 'INSTRUCTOR',
+            rolSistemaId: rolInstructor.id,
             passwordHash: null,
             debeCambiarPassword: true,
             creadoPorId: actor.id,

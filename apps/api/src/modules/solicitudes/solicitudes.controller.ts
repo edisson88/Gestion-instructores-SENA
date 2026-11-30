@@ -19,7 +19,7 @@ export class SolicitudesController {
   }
 
   @ApiBearerAuth()
-  @Roles('COORDINACION')
+  @Roles('ADMIN', 'COORDINADOR')
   @Get()
   @ApiQuery({ name: 'estado', required: false, enum: ['PENDIENTE', 'APROBADA', 'RECHAZADA'] })
   @ApiOperation({ summary: 'Lista solicitudes de registro (coordinación)' })
@@ -28,7 +28,7 @@ export class SolicitudesController {
   }
 
   @ApiBearerAuth()
-  @Roles('COORDINACION')
+  @Roles('ADMIN', 'COORDINADOR')
   @Post(':id/aprobar')
   @HttpCode(200)
   @ApiOperation({ summary: 'Aprueba una solicitud, crea la cuenta y asigna fichas opcionales' })
@@ -37,7 +37,7 @@ export class SolicitudesController {
   }
 
   @ApiBearerAuth()
-  @Roles('COORDINACION')
+  @Roles('ADMIN', 'COORDINADOR')
   @Post(':id/rechazar')
   @HttpCode(200)
   @ApiOperation({ summary: 'Rechaza una solicitud con observación' })

@@ -1,11 +1,13 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
-import type { RolSistema } from '../../generated/prisma/enums';
+import type { CodigoRolSistema } from './roles.constants';
 
 export interface AuthUser {
   id: string;
   email: string;
   nombreCompleto: string;
-  rolSistema: RolSistema;
+  /** Código canónico del rol de sistema (ADMIN, COORDINADOR, INSTRUCTOR). */
+  rolSistema: CodigoRolSistema;
+  rolSistemaNombre: string;
   debeCambiarPassword: boolean;
   sessionId: string;
 }
@@ -20,7 +22,7 @@ export const AllowPendingPasswordChange = () => SetMetadata(ALLOW_PENDING_PASSWO
 
 export const ROLES_KEY = 'roles';
 /** Restringe la ruta a uno o más roles de sistema. */
-export const Roles = (...roles: RolSistema[]) => SetMetadata(ROLES_KEY, roles);
+export const Roles = (...roles: CodigoRolSistema[]) => SetMetadata(ROLES_KEY, roles);
 
 export const CurrentUser = createParamDecorator((_data: unknown, ctx: ExecutionContext): AuthUser => {
   const req = ctx.switchToHttp().getRequest();

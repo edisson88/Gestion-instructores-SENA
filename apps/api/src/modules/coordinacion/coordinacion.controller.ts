@@ -5,7 +5,7 @@ import { CoordinacionService } from './coordinacion.service';
 
 @ApiTags('Coordinación')
 @ApiBearerAuth()
-@Roles('COORDINACION')
+@Roles('ADMIN', 'COORDINADOR')
 @Controller('coordinacion')
 export class CoordinacionController {
   constructor(private readonly svc: CoordinacionService) {}

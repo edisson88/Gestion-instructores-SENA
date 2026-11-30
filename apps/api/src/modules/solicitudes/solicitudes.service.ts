@@ -94,11 +94,13 @@ export class SolicitudesService {
         tx,
       );
 
+      const rolInstructor = await this.usuarios.obtenerRolSistema('INSTRUCTOR', tx);
+
       const usuario = await tx.usuario.create({
         data: {
           email: solicitud.email,
           nombreCompleto: solicitud.nombreCompleto,
-          rolSistema: 'INSTRUCTOR',
+          rolSistemaId: rolInstructor.id,
           passwordHash,
           debeCambiarPassword: true,
           creadoPorId: actor.id,

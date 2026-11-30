@@ -10,7 +10,7 @@ import type { Request } from 'express';
 import { PrismaService } from '../../prisma/prisma.service';
 import { hashSessionToken } from '../security/session-token';
 import { ALLOW_PENDING_PASSWORD_KEY, AuthUser, IS_PUBLIC_KEY, ROLES_KEY } from './auth.decorators';
-import type { RolSistema } from '../../generated/prisma/enums';
+import type { CodigoRolSistema } from './roles.constants';
 
 /** Intervalo mínimo entre actualizaciones de "ultimo_uso" para no escribir en cada petición. */
 const TOUCH_INTERVAL_MS = 5 * 60 * 1000;
@@ -38,7 +38,7 @@ export class AuthGuard implements CanActivate {
     const now = new Date();
     const session = await this.prisma.sesion.findUnique({
       where: { tokenHash: hashSessionToken(token) },
-      include: { usuario: true },
+      include: { usuario: { include: { rolSistema: true } } },
     });
     if (!session || session.revocadaEn || session.expiraEn <= now) {
       throw new UnauthorizedException('Sesión inválida o expirada.');
@@ -50,11 +50,13 @@ export class AuthGuard implements CanActivate {
       await this.prisma.sesion.update({ where: { id: session.id }, data: { ultimoUso: now } });
     }
 
+    const codigoRol = u.rolSistema.codigo as CodigoRolSistema;
     req.user = {
       id: u.id,
       email: u.email,
       nombreCompleto: u.nombreCompleto,
-      rolSistema: u.rolSistema,
+      rolSistema: codigoRol,
+      rolSistemaNombre: u.rolSistema.nombre,
       debeCambiarPassword: u.debeCambiarPassword,
       sessionId: session.id,
     };
@@ -67,8 +69,8 @@ export class AuthGuard implements CanActivate {
       });
     }
 
-    const roles = this.reflector.getAllAndOverride<RolSistema[] | undefined>(ROLES_KEY, targets);
-    if (roles && roles.length > 0 && !roles.includes(u.rolSistema)) {
+    const roles = this.reflector.getAllAndOverride<CodigoRolSistema[] | undefined>(ROLES_KEY, targets);
+    if (roles && roles.length > 0 && !roles.includes(codigoRol)) {
       throw new ForbiddenException('No tiene permisos para esta operación.');
     }
     return true;

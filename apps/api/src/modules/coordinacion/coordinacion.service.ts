@@ -39,7 +39,10 @@ export class CoordinacionService {
       }),
       this.prisma.asignacionFicha.findMany({
         where: { periodoId: periodo.id, activa: true },
-        include: { usuario: { select: { id: true, nombreCompleto: true, email: true } } },
+        include: {
+          usuario: { select: { id: true, nombreCompleto: true, email: true } },
+          rol: { select: { codigo: true, nombre: true } },
+        },
       }),
       this.prisma.juicioEvaluativo.findMany({
         where: { periodoId: periodo.id },
@@ -82,8 +85,10 @@ export class CoordinacionService {
 
     const fichas = fichasDb.map((ficha) => {
       const asigs = asigPorFicha.get(ficha.id) ?? [];
-      const vocero = asigs.find((a) => a.rol === 'VOCERO')?.usuario ?? null;
-      const transversales = asigs.filter((a) => a.rol === 'TRANSVERSAL').map((a) => a.usuario);
+      const vocero = asigs.find((a) => a.rol.codigo === 'VOCERO')?.usuario ?? null;
+      const transversales = asigs.filter((a) => a.rol.codigo === 'TRANSVERSAL').map((a) => a.usuario);
+      const complementarios = asigs.filter((a) => a.rol.codigo === 'COMPLEMENTARIO').map((a) => a.usuario);
+      const etapaProductiva = asigs.filter((a) => a.rol.codigo === 'ETAPA_PRODUCTIVA').map((a) => a.usuario);
       const juicio = juicioPorFicha.get(ficha.id) ?? null;
       const soporte = juicio?.soportes[0] ?? null;
 
@@ -121,6 +126,8 @@ export class CoordinacionService {
         },
         vocero,
         transversales,
+        complementarios,
+        etapaProductiva,
         estadoDiligenciamiento,
         ultimaActualizacion: juicio?.updatedAt ?? null,
         actualizadoPor: juicio?.actualizadoPor ?? null,

@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import { useAuth } from '@/lib/auth-context';
+import { isGestionRole } from '@/lib/types';
 
 export default function HomePage() {
   const { user, loading } = useAuth();
@@ -15,7 +16,7 @@ export default function HomePage() {
       router.replace('/login');
     } else if (user.debeCambiarPassword) {
       router.replace('/cambiar-password');
-    } else if (user.rolSistema === 'COORDINACION') {
+    } else if (isGestionRole(user.rolSistema)) {
       router.replace('/coordinacion');
     } else {
       router.replace('/instructor');
