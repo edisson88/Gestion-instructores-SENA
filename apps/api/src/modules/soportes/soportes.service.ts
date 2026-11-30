@@ -28,7 +28,7 @@ export class SoportesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: FichaAccessService,
-  ) {}
+  ) { }
 
   async registrarEnFicha(user: AuthUser, fichaId: string, periodoId: string, dto: CrearSoporteDto) {
     const { periodo } = await this.access.ensureFichaYPeriodo(fichaId, periodoId);

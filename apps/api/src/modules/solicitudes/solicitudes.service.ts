@@ -14,7 +14,7 @@ export class SolicitudesService {
     private readonly prisma: PrismaService,
     private readonly usuarios: UsuariosService,
     private readonly academico: AcademicoService,
-  ) {}
+  ) { }
 
   /**
    * Crea una solicitud pública en estado PENDIENTE.

@@ -32,7 +32,7 @@ export class CoordinacionService {
       };
     }
 
-    const [fichasDb, asignaciones, juicios] = await Promise.all([
+    const [fichasDb, asignaciones, juicios, lineasBase] = await Promise.all([
       this.prisma.ficha.findMany({
         where: { estado: 'ACTIVA' },
         orderBy: { numero: 'asc' },
@@ -58,9 +58,16 @@ export class CoordinacionService {
           },
         },
       }),
+      this.prisma.lineaBaseFicha.findMany({
+        orderBy: { createdAt: 'desc' },
+      }),
     ]);
 
     const juicioPorFicha = new Map(juicios.map((j) => [j.fichaId, j]));
+    const lineaBasePorFicha = new Map<string, (typeof lineasBase)[number]>();
+    for (const lb of lineasBase) {
+      if (!lineaBasePorFicha.has(lb.fichaId)) lineaBasePorFicha.set(lb.fichaId, lb);
+    }
     const asigPorFicha = new Map<string, typeof asignaciones>();
     for (const a of asignaciones) {
       const list = asigPorFicha.get(a.fichaId) ?? [];
@@ -91,6 +98,7 @@ export class CoordinacionService {
       const etapaProductiva = asigs.filter((a) => a.rol.codigo === 'ETAPA_PRODUCTIVA').map((a) => a.usuario);
       const juicio = juicioPorFicha.get(ficha.id) ?? null;
       const soporte = juicio?.soportes[0] ?? null;
+      const lb = lineaBasePorFicha.get(ficha.id) ?? null;
 
       const estadoDiligenciamiento = juicio ? juicio.estado : ('SIN_DILIGENCIAR' as const);
       if (estadoDiligenciamiento === 'SIN_DILIGENCIAR') fichasSinDiligenciar++;
@@ -154,6 +162,26 @@ export class CoordinacionService {
               revisadoPor: soporte.revisadoPor,
               revisadoEn: soporte.revisadoEn,
               createdAt: soporte.createdAt,
+            }
+          : null,
+        lineaBase: lb
+          ? {
+              id: lb.id,
+              fuente: lb.fuente,
+              filaExcel: lb.filaExcel,
+              fechaCorte: lb.fechaCorte ? lb.fechaCorte.toISOString().slice(0, 10) : null,
+              programaEnFuente: lb.programaEnFuente,
+              nivelEnFuente: lb.nivelEnFuente,
+              matriculados: lb.matriculados,
+              retirados: lb.retirados,
+              cancelados: lb.cancelados,
+              enFormacion: lb.enFormacion,
+              enProcesoCancelacion: lb.enProcesoCancelacion,
+              participando: lb.participando,
+              alertas: lb.alertas,
+              requiereRevision: lb.requiereRevision,
+              estadoRevision: lb.estadoRevision,
+              observacionRevision: lb.observacionRevision,
             }
           : null,
       };

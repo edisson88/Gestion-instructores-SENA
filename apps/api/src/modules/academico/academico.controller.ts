@@ -15,7 +15,7 @@ import { AcademicoService } from './academico.service';
 @ApiBearerAuth()
 @Controller('roles')
 export class RolesController {
-  constructor(private readonly svc: AcademicoService) {}
+  constructor(private readonly svc: AcademicoService) { }
 
   @Get()
   @ApiQuery({ name: 'ambito', required: false, enum: ['SISTEMA', 'FICHA'] })
@@ -29,7 +29,7 @@ export class RolesController {
 @ApiBearerAuth()
 @Controller('periodos')
 export class PeriodosController {
-  constructor(private readonly svc: AcademicoService) {}
+  constructor(private readonly svc: AcademicoService) { }
 
   @Get()
   @ApiOperation({ summary: 'Lista periodos de reporte (cualquier usuario autenticado)' })
@@ -57,7 +57,7 @@ export class PeriodosController {
 @Roles('ADMIN', 'COORDINADOR')
 @Controller('fichas')
 export class FichasController {
-  constructor(private readonly svc: AcademicoService) {}
+  constructor(private readonly svc: AcademicoService) { }
 
   @Get()
   @ApiQuery({ name: 'q', required: false })
@@ -84,7 +84,7 @@ export class FichasController {
 @Roles('ADMIN', 'COORDINADOR')
 @Controller('asignaciones')
 export class AsignacionesController {
-  constructor(private readonly svc: AcademicoService) {}
+  constructor(private readonly svc: AcademicoService) { }
 
   @Get()
   @ApiQuery({ name: 'periodoId', required: false })

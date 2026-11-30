@@ -1,11 +1,19 @@
 import type {
+  AsignacionItem,
   AuthUser,
+  ConfirmacionImportacionFichasResponse,
   CoordinacionDashboardResponse,
+  FichaAdminItem,
   JuicioDetalleResponse,
   MisFichasResponse,
   Periodo,
+  PrevisualizacionFichasResponse,
+  RolAsignacion,
+  RolCatalogoItem,
+  RolSistema,
   SolicitudRegistroItem,
   TipoDocumento,
+  UsuarioItem,
 } from './types';
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
@@ -93,6 +101,25 @@ export const api = {
   misFichas: (periodoId?: string) =>
     request<MisFichasResponse>(`/instructor/mis-fichas${periodoId ? `?periodoId=${encodeURIComponent(periodoId)}` : ''}`),
 
+  actualizarLineaBaseInstructor: (
+    fichaId: string,
+    periodoId: string,
+    body: {
+      matriculados: number | null;
+      retirados: number | null;
+      cancelados: number | null;
+      enFormacion: number | null;
+      enProcesoCancelacion: number | null;
+      participando: number | null;
+      fechaCorte: string | null;
+      observacionRevision?: string | null;
+    },
+  ) =>
+    request(`/instructor/fichas/${fichaId}/periodos/${periodoId}/linea-base`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+
   obtenerJuicios: (fichaId: string, periodoId: string) =>
     request<JuicioDetalleResponse>(`/fichas/${fichaId}/periodos/${periodoId}/juicios`),
 
@@ -156,5 +183,140 @@ export const api = {
     request(`/solicitudes-registro/${id}/rechazar`, {
       method: 'POST',
       body: JSON.stringify({ observacionRevision }),
+    }),
+
+  // ---------------- Gestión (Admin / Coordinación) ----------------
+
+  listarRoles: (ambito?: 'SISTEMA' | 'FICHA') =>
+    request<RolCatalogoItem[]>(`/roles${ambito ? `?ambito=${ambito}` : ''}`),
+
+  listarUsuarios: (params?: { rol?: string; q?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.rol) qs.set('rol', params.rol);
+    if (params?.q) qs.set('q', params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<UsuarioItem[]>(`/usuarios${suffix}`);
+  },
+
+  crearUsuario: (body: {
+    email: string;
+    nombreCompleto: string;
+    rolSistema: RolSistema;
+    passwordTemporal: string;
+    perfil?: {
+      tipoDocumento: TipoDocumento;
+      numeroDocumento: string;
+      telefono?: string;
+      areaFormacion?: string;
+    };
+  }) =>
+    request<UsuarioItem>('/usuarios', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  actualizarUsuario: (
+    id: string,
+    body: { estado?: 'ACTIVO' | 'INACTIVO'; rolSistema?: RolSistema; nombreCompleto?: string },
+  ) =>
+    request<UsuarioItem>(`/usuarios/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+
+  asignarPasswordTemporal: (id: string, passwordTemporal: string) =>
+    request<{ ok: boolean }>(`/usuarios/${id}/password-temporal`, {
+      method: 'POST',
+      body: JSON.stringify({ passwordTemporal }),
+    }),
+
+  crearPeriodo: (body: { codigo: string; nombre: string; fechaInicio: string; fechaFin: string }) =>
+    request<Periodo>('/periodos', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  actualizarPeriodo: (id: string, estado: 'ABIERTO' | 'CERRADO') =>
+    request<Periodo>(`/periodos/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ estado }),
+    }),
+
+  listarFichas: (q?: string) =>
+    request<FichaAdminItem[]>(`/fichas${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+
+  crearFicha: (body: {
+    numero: string;
+    programaFormacion: string;
+    nivelFormacion?: string;
+    jornada?: string;
+    sede?: string;
+  }) =>
+    request<FichaAdminItem>('/fichas', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  actualizarFicha: (id: string, estado: 'ACTIVA' | 'INACTIVA') =>
+    request<FichaAdminItem>(`/fichas/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ estado }),
+    }),
+
+  listarAsignaciones: (params?: { periodoId?: string; fichaId?: string; usuarioId?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.periodoId) qs.set('periodoId', params.periodoId);
+    if (params?.fichaId) qs.set('fichaId', params.fichaId);
+    if (params?.usuarioId) qs.set('usuarioId', params.usuarioId);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<AsignacionItem[]>(`/asignaciones${suffix}`);
+  },
+
+  crearAsignacion: (body: {
+    usuarioId: string;
+    fichaId: string;
+    periodoId: string;
+    rol: RolAsignacion;
+  }) =>
+    request<AsignacionItem>('/asignaciones', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  actualizarAsignacion: (id: string, activa: boolean) =>
+    request<AsignacionItem>(`/asignaciones/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ activa }),
+    }),
+
+  // ---------------- Importación inicial de fichas (línea base) ----------------
+
+  previsualizarImportacionFichas: () =>
+    request<PrevisualizacionFichasResponse>('/importacion-fichas/previsualizar'),
+
+  confirmarImportacionFichas: (body: {
+    periodoId?: string;
+    crearAsignaciones?: boolean;
+    correccionesProgramaNivel?: { numero: string; programaFormacion: string; nivelFormacion?: string }[];
+    asignacionesManuales?: { numero: string; rol: 'VOCERO' | 'ETAPA_PRODUCTIVA'; usuarioId: string }[];
+  }) =>
+    request<ConfirmacionImportacionFichasResponse>('/importacion-fichas/confirmar', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  revisarLineaBase: (
+    id: string,
+    body: {
+      estadoRevision: 'PENDIENTE_REVISION' | 'REVISADO' | 'DESCARTADO';
+      observacionRevision?: string;
+      actualizarFicha?: boolean;
+      programaFormacion?: string;
+      nivelFormacion?: string;
+    },
+  ) =>
+    request(`/importacion-fichas/linea-base/${id}/revisar`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
     }),
 };

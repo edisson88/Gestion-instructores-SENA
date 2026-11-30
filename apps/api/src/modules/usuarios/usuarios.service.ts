@@ -24,7 +24,7 @@ export const usuarioPublicSelect = {
   createdAt: true,
   updatedAt: true,
   perfilInstructor: {
-    select: { tipoDocumento: true, numeroDocumento: true, telefono: true, areaFormacion: true },
+    select: { tipoDocumento: true, numeroDocumento: true, telefono: true, areaFormacion: true, rolFuente: true },
   },
 } satisfies Prisma.UsuarioSelect;
 

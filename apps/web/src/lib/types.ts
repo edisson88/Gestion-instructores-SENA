@@ -63,6 +63,7 @@ export interface InstructorFichaItem {
     enviadoEn: string | null;
   } | null;
   soporteVigente: SoporteResumen | null;
+  lineaBase?: LineaBaseResumen | null;
 }
 
 export interface MisFichasResponse {
@@ -113,6 +114,114 @@ export interface CoordinacionFichaRow {
     enviadoEn: string | null;
   } | null;
   soporteVigente: SoporteResumen | null;
+  lineaBase?: LineaBaseResumen | null;
+}
+
+export interface LineaBaseResumen {
+  id: string;
+  fuente: string;
+  filaExcel: number;
+  fechaCorte: string | null;
+  programaEnFuente: string;
+  nivelEnFuente: string | null;
+  matriculados: number | null;
+  retirados: number | null;
+  cancelados: number | null;
+  enFormacion: number | null;
+  enProcesoCancelacion: number | null;
+  participando: number | null;
+  inicioLectiva?: string | null;
+  finLectiva?: string | null;
+  finProductiva?: string | null;
+  finFicha?: string | null;
+  alertas: string[];
+  requiereRevision: boolean;
+  estadoRevision: 'PENDIENTE_REVISION' | 'REVISADO' | 'DESCARTADO';
+  observacionRevision: string | null;
+}
+
+export interface FichaBasePreviewItem {
+  numero: string;
+  filaExcel: number;
+  programaEnFuente: string;
+  nivelEnFuente: string | null;
+  voceroPropuesto: {
+    nombreEnFuente: string | null;
+    emailCoincidenciaExacta: string | null;
+    coincidencia: string;
+  };
+  etapaPracticaPropuesto: {
+    nombreEnFuente: string | null;
+    emailCoincidenciaExacta: string | null;
+    coincidencia: string;
+  };
+  estadisticasIniciales: {
+    matriculados: number | null;
+    retirados: number | null;
+    cancelados: number | null;
+    enFormacion: number | null;
+    enProcesoCancelacion: number | null;
+    participando: number | null;
+  };
+  fechasEnFuente: {
+    inicioLectiva: string | null;
+    finLectiva: string | null;
+    finProductiva: string | null;
+    finFicha: string | null;
+  };
+  alertas: string[];
+  requiereRevision: boolean;
+  estadoExistencia: 'NUEVA' | 'EXISTENTE';
+  fichaActual: { id: string; numero: string; programaFormacion: string; nivelFormacion: string | null } | null;
+  lineaBaseExistente: { id: string; estadoRevision: string } | null;
+  esIncompleta: boolean;
+  esInconsistente: boolean;
+  programaYNivelInvertidos: boolean;
+  voceroResuelto: { id: string; email: string; nombreCompleto: string } | null;
+  etapaPracticaResuelto: { id: string; email: string; nombreCompleto: string } | null;
+}
+
+export interface PrevisualizacionFichasResponse {
+  fuente: string;
+  fechaCorteFuente: string | null;
+  nota: string;
+  generadoEnUtc: string;
+  resumen: {
+    totalFichas: number;
+    nuevas: number;
+    existentes: number;
+    incompletas: number;
+    inconsistentes: number;
+    programaYNivelInvertidos: number;
+    conLineaBaseExistente: number;
+    vocerosExactosEncontrados: number;
+    vocerosPendientesSeleccion: number;
+    etapaPracticaExactosEncontrados: number;
+    etapaPracticaPendientesSeleccion: number;
+    filasExcluidas: { filaExcel: number; motivo: string }[];
+    conteoAlertas: Record<string, number>;
+  };
+  fichas: FichaBasePreviewItem[];
+}
+
+export interface ConfirmacionImportacionFichasResponse {
+  fuente: string;
+  periodoId: string | null;
+  crearAsignaciones: boolean;
+  fichasCreadas: number;
+  fichasExistentes: number;
+  fichasActualizadasPorCorreccion: number;
+  lineasBaseCreadas: number;
+  lineasBaseExistentes: number;
+  asignacionesVoceroCreadas: number;
+  asignacionesVoceroYaExistentes: number;
+  asignacionesVoceroPendientes: number;
+  asignacionesEtapaProdCreadas: number;
+  asignacionesEtapaProdYaExistentes: number;
+  asignacionesEtapaProdPendientes: number;
+  conflictosVoceroExistente: { numero: string; voceroActual: string }[];
+  fichasInvertidasPendientes: string[];
+  conteoAlertas: Record<string, number>;
 }
 
 export interface CoordinacionDashboardResponse {
@@ -151,4 +260,47 @@ export interface SolicitudRegistroItem {
   estado: 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
   observacionRevision: string | null;
   createdAt: string;
+}
+
+export interface RolCatalogoItem {
+  id: string;
+  codigo: string;
+  nombre: string;
+  ambito: 'SISTEMA' | 'FICHA';
+  descripcion: string | null;
+}
+
+export interface UsuarioItem {
+  id: string;
+  email: string;
+  nombreCompleto: string;
+  rolSistema: { id: string; codigo: RolSistema; nombre: string };
+  estado: 'ACTIVO' | 'INACTIVO';
+  debeCambiarPassword: boolean;
+  ultimoAcceso: string | null;
+  createdAt: string;
+  perfilInstructor: {
+    tipoDocumento: TipoDocumento;
+    numeroDocumento: string;
+    telefono: string | null;
+    areaFormacion: string | null;
+    rolFuente: string | null;
+  } | null;
+}
+
+export interface FichaAdminItem extends FichaResumen {
+  estado: 'ACTIVA' | 'INACTIVA';
+  createdAt?: string;
+}
+
+export interface AsignacionItem {
+  id: string;
+  usuarioId: string;
+  fichaId: string;
+  periodoId: string;
+  activa: boolean;
+  usuario: { id: string; nombreCompleto: string; email: string };
+  ficha: { id: string; numero: string; programaFormacion: string };
+  periodo: { id: string; codigo: string };
+  rol: { id: string; codigo: RolAsignacion; nombre: string };
 }

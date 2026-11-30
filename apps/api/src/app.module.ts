@@ -15,6 +15,7 @@ import { JuiciosModule } from './modules/juicios/juicios.module';
 import { SoportesModule } from './modules/soportes/soportes.module';
 import { CoordinacionModule } from './modules/coordinacion/coordinacion.module';
 import { HealthModule } from './modules/health/health.module';
+import { ImportacionFichasModule } from './modules/importacion-fichas/importacion-fichas.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { HealthModule } from './modules/health/health.module';
     JuiciosModule,
     SoportesModule,
     CoordinacionModule,
+    ImportacionFichasModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

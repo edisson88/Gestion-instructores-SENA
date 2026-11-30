@@ -8,7 +8,7 @@ import { CoordinacionService } from './coordinacion.service';
 @Roles('ADMIN', 'COORDINADOR')
 @Controller('coordinacion')
 export class CoordinacionController {
-  constructor(private readonly svc: CoordinacionService) {}
+  constructor(private readonly svc: CoordinacionService) { }
 
   @Get('dashboard')
   @ApiQuery({ name: 'periodoId', required: false })

@@ -1,6 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeDocumento, normalizeEmail, validateSupportUrl } from './normalize';
+import {
+  normalizarNivelFormacion,
+  normalizarProgramaFormacion,
+  normalizeDocumento,
+  normalizeEmail,
+  validateSupportUrl,
+} from './normalize';
 
 describe('normalize & validateSupportUrl', () => {
   it('normaliza correos y documentos', () => {
@@ -18,5 +24,20 @@ describe('normalize & validateSupportUrl', () => {
     assert.equal(validateSupportUrl('https://user:pass@onedrive.live.com/archivo').ok, false);
     assert.equal(validateSupportUrl('https://onedrive.live.com/con espacio').ok, false);
     assert.equal(validateSupportUrl('https://localhost/archivo').ok, false);
+  });
+
+  it('normaliza niveles y programas de formación SENA', () => {
+    assert.equal(normalizarNivelFormacion('TECNOLOGO'), 'Tecnólogo');
+    assert.equal(normalizarNivelFormacion('Tecnòlogo'), 'Tecnólogo');
+    assert.equal(normalizarNivelFormacion('TECNICO'), 'Técnico');
+    assert.equal(normalizarNivelFormacion('TECNICO OFERTA CERRADA'), 'Técnico (Oferta cerrada)');
+    assert.equal(
+      normalizarProgramaFormacion('COORDINACION DE PROCESOS LOGISTICOS'),
+      'Coordinación de Procesos Logísticos',
+    );
+    assert.equal(
+      normalizarProgramaFormacion('GESTION DEL DLLON ADMINISTRATIVO E INNOVACI´ON'),
+      'Gestión del Desarrollo Administrativo e Innovación',
+    );
   });
 });

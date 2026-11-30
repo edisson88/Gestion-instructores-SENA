@@ -8,7 +8,7 @@ import { SolicitudesService } from './solicitudes.service';
 @ApiTags('Solicitudes de registro')
 @Controller('solicitudes-registro')
 export class SolicitudesController {
-  constructor(private readonly svc: SolicitudesService) {}
+  constructor(private readonly svc: SolicitudesService) { }
 
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })

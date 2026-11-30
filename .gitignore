@@ -10,6 +10,9 @@ next-env.d.ts
 # Cliente Prisma generado
 apps/api/src/generated/
 
+# Archivos temporales / credenciales locales (nunca versionar)
+*.xlsx
+
 # Variables de entorno (nunca versionar secretos)
 .env
 .env.*

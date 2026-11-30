@@ -1,0 +1,571 @@
+{
+  "versionFormato": 1,
+  "fuente": "_ACTUALIZACION DE FICHAS ANTIGUO.xlsx",
+  "fechaCorteFuente": null,
+  "periodoCodigo": null,
+  "generadoEnUtc": "2026-11-30T03:35:00.619780+00:00",
+  "nota": "Datos heredados para revisión. No son cifras actuales verificadas; no sobrescribir informes de instructores.",
+  "resumen": {
+    "fichas": 54,
+    "filasExcluidas": [
+      { "filaExcel": 27, "motivo": "SIN_NUMERO_DE_FICHA" },
+      { "filaExcel": 39, "motivo": "SIN_NUMERO_DE_FICHA" },
+      { "filaExcel": 58, "motivo": "NOTA_DUPLICADO_O_RESUMEN" },
+      { "filaExcel": 59, "motivo": "NOTA_DUPLICADO_O_RESUMEN" },
+      { "filaExcel": 60, "motivo": "NOTA_DUPLICADO_O_RESUMEN" }
+    ],
+    "conteoAlertas": {
+      "ESTADISTICAS_INCOMPLETAS": 7,
+      "ESTADO_SUPERA_MATRICULADOS": 1,
+      "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA": 43,
+      "MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS": 10,
+      "PARTICIPANDO_DIFIERE_DE_FORMACION_MENOS_PROCESO": 7,
+      "PROGRAMA_Y_NIVEL_PARECEN_INVERTIDOS": 3,
+      "VOCERO_SIN_COINCIDENCIA_EXACTA": 23
+    },
+    "vocerosConCoincidenciaExacta": 31,
+    "etapaPracticaConCoincidenciaExacta": 11
+  },
+  "fichas": [
+    {
+      "numero": "3235952", "filaExcel": 2,
+      "programaEnFuente": "Coordinación en procesos logisticos", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Jimena Alexandra Vega Rodriguez", "emailCoincidenciaExacta": "javegar@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "NORA MONTOYA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 63, "retirados": 8, "cancelados": 12, "enFormacion": 47, "enProcesoCancelacion": 3, "participando": 42 },
+      "fechasEnFuente": { "inicioLectiva": "2025-06-03", "finLectiva": "2027-03-06", "finProductiva": "2027-09-02", "finFicha": "2027-09-02" },
+      "alertas": ["MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS", "PARTICIPANDO_DIFIERE_DE_FORMACION_MENOS_PROCESO", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3336430", "filaExcel": 3,
+      "programaEnFuente": "COORDINACION DE PROCESOS LOGISTICOS", "nivelEnFuente": "TECNÓLOGO",
+      "voceroPropuesto": { "nombreEnFuente": "Jimena Alexandra Vega Rodriguez", "emailCoincidenciaExacta": "javegar@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "MAURICIO JIMENEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 46, "retirados": 4, "cancelados": 6, "enFormacion": 40, "enProcesoCancelacion": 4, "participando": 32 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS", "PARTICIPANDO_DIFIERE_DE_FORMACION_MENOS_PROCESO", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3186088", "filaExcel": 4,
+      "programaEnFuente": "Gestión Agroempresarial", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Lorena del Pilar Ramírez Useche", "emailCoincidenciaExacta": "ldpramirez@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "YENI SIRLEY RODRIGUEZ", "emailCoincidenciaExacta": "ysrodriguez@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 49, "retirados": 6, "cancelados": 22, "enFormacion": 21, "enProcesoCancelacion": 0, "participando": 21 },
+      "fechasEnFuente": { "inicioLectiva": "2025-03-31", "finLectiva": "2027-01-01", "finProductiva": "2027-06-30", "finFicha": "2027-06-30" },
+      "alertas": [],
+      "requiereRevision": false
+    },
+    {
+      "numero": "3186089", "filaExcel": 5,
+      "programaEnFuente": "Gestión Agroempresarial", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Lorena del Pilar Ramírez Useche", "emailCoincidenciaExacta": "ldpramirez@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "YENI SIRLEY RODRIGUEZ", "emailCoincidenciaExacta": "ysrodriguez@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 53, "retirados": 5, "cancelados": 24, "enFormacion": 23, "enProcesoCancelacion": 0, "participando": 23 },
+      "fechasEnFuente": { "inicioLectiva": "2025-03-31", "finLectiva": "2027-01-01", "finProductiva": "2027-06-30", "finFicha": "2027-06-30" },
+      "alertas": ["MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3335761", "filaExcel": 6,
+      "programaEnFuente": "Gestión Agroempresarial", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Lorena del Pilar Ramírez Useche", "emailCoincidenciaExacta": "ldpramirez@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "YENI SIRLEY RODRIGUEZ", "emailCoincidenciaExacta": "ysrodriguez@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 44, "retirados": 8, "cancelados": 18, "enFormacion": 18, "enProcesoCancelacion": 0, "participando": 18 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": [],
+      "requiereRevision": false
+    },
+    {
+      "numero": "3335762", "filaExcel": 7,
+      "programaEnFuente": "Gestión Agroempresarial", "nivelEnFuente": "Tecnòlogo",
+      "voceroPropuesto": { "nombreEnFuente": "Lorena del Pilar Ramírez Useche", "emailCoincidenciaExacta": "ldpramirez@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "YENI SIRLEY RODRIGUEZ", "emailCoincidenciaExacta": "ysrodriguez@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 46, "retirados": 3, "cancelados": 23, "enFormacion": 21, "enProcesoCancelacion": 0, "participando": 21 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466188", "filaExcel": 8,
+      "programaEnFuente": "Emprendimiento y fomento empresarial", "nivelEnFuente": "Tecnico",
+      "voceroPropuesto": { "nombreEnFuente": "Linda Gabriela Rueda", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "JOHANA ELVIRA ORTIZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 70, "retirados": 14, "cancelados": 15, "enFormacion": 41, "enProcesoCancelacion": 6, "participando": 35 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2026-12-23", "finProductiva": "2027-06-23", "finFicha": "2027-06-23" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3607661", "filaExcel": 9,
+      "programaEnFuente": "TECNICO", "nivelEnFuente": "EMPRENDIMIENTO Y FOMENTO EMPRESARIAL",
+      "voceroPropuesto": { "nombreEnFuente": "Linda Gabriela Rueda", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "GLORIA OSORIO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 68, "retirados": 0, "cancelados": 0, "enFormacion": 68, "enProcesoCancelacion": 0, "participando": 68 },
+      "fechasEnFuente": { "inicioLectiva": "2026-09-21", "finLectiva": "2027-06-21", "finProductiva": "2027-12-21", "finFicha": "2028-06-20" },
+      "alertas": ["PROGRAMA_Y_NIVEL_PARECEN_INVERTIDOS", "VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466080", "filaExcel": 10,
+      "programaEnFuente": "Coordinación de procesos logísticos", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Carolina Lucumi Escobar", "emailCoincidenciaExacta": "clucumi@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "MAURICIO JIMENEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 69, "retirados": 0, "cancelados": 4, "enFormacion": 65, "enProcesoCancelacion": 4, "participando": 61 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2028-01-09", "finProductiva": "2028-07-09", "finFicha": "2028-07-09" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466081", "filaExcel": 11,
+      "programaEnFuente": "Coordinación de procesos logísticos", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Carolina Lucumi Escobar", "emailCoincidenciaExacta": "clucumi@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "MAURICIO JIMENEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 69, "retirados": 3, "cancelados": 3, "enFormacion": 66, "enProcesoCancelacion": 4, "participando": 63 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2028-01-09", "finProductiva": "2028-07-09", "finFicha": "2028-07-09" },
+      "alertas": ["MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS", "PARTICIPANDO_DIFIERE_DE_FORMACION_MENOS_PROCESO", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3465955", "filaExcel": 12,
+      "programaEnFuente": "Análisis y Desarrollo de Software", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Jose Ignacio Botero Osorio", "emailCoincidenciaExacta": "jibotero@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 70, "retirados": 10, "cancelados": 32, "enFormacion": 28, "enProcesoCancelacion": 0, "participando": 28 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2028-01-09", "finProductiva": "2028-07-09", "finFicha": "2028-07-09" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466304", "filaExcel": 13,
+      "programaEnFuente": "GESTION DEL DLLO ADMINITRATIVO E INNOVACION", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Jhon Fredy Zuluaga Muñoz", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "YENI SIRLEY RODRIGUEZ", "emailCoincidenciaExacta": "ysrodriguez@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 72, "retirados": null, "cancelados": 13, "enFormacion": 57, "enProcesoCancelacion": 6, "participando": 51 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2028-01-09", "finProductiva": "2028-07-09", "finFicha": "2028-07-09" },
+      "alertas": ["ESTADISTICAS_INCOMPLETAS", "VOCERO_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466305", "filaExcel": 14,
+      "programaEnFuente": "GESTION DEL DLLON ADMINISTRATIVO E INNOVACI´ON", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Jhon Fredy Zuluaga Muñoz", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "YENI SIRLEY RODRIGUEZ", "emailCoincidenciaExacta": "ysrodriguez@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 70, "retirados": null, "cancelados": 4, "enFormacion": 66, "enProcesoCancelacion": 8, "participando": 66 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2028-01-09", "finProductiva": "2028-07-09", "finFicha": "2028-07-09" },
+      "alertas": ["ESTADISTICAS_INCOMPLETAS", "PARTICIPANDO_DIFIERE_DE_FORMACION_MENOS_PROCESO", "VOCERO_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3186157", "filaExcel": 15,
+      "programaEnFuente": "Gestión integral del transporte", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Melina Garcia Medina", "emailCoincidenciaExacta": "mgarcia@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "YENI SIRLEY RODRIGUEZ CARDONA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 48, "retirados": 4, "cancelados": 11, "enFormacion": 33, "enProcesoCancelacion": 3, "participando": 30 },
+      "fechasEnFuente": { "inicioLectiva": "2025-03-31", "finLectiva": "2027-01-01", "finProductiva": "2027-06-30", "finFicha": "2027-06-30" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3336431", "filaExcel": 16,
+      "programaEnFuente": "Coordinación en procesos logisticos", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Jennifer Castro Rozo", "emailCoincidenciaExacta": "jecastror@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "NORA MONTOYA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 44, "retirados": 2, "cancelados": 15, "enFormacion": 27, "enProcesoCancelacion": 9, "participando": 18 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3336432", "filaExcel": 17,
+      "programaEnFuente": "Coordinación en procesos logisticos", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Jennifer Castro Rozo", "emailCoincidenciaExacta": "jecastror@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "NORA MONTOYA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 51, "retirados": 6, "cancelados": 14, "enFormacion": 31, "enProcesoCancelacion": 8, "participando": 23 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3335927", "filaExcel": 18,
+      "programaEnFuente": "Gestión integral del transporte", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Edisson Eduardo Otalora", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "NORA MONTOYA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 49, "retirados": 0, "cancelados": 30, "enFormacion": 19, "enProcesoCancelacion": 2, "participando": 17 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3235963", "filaExcel": 19,
+      "programaEnFuente": "Coordinación en procesos logisticos", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Edisson Eduardo Otalora", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "NORA MONTOYA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 70, "retirados": 0, "cancelados": 88, "enFormacion": 32, "enProcesoCancelacion": 0, "participando": 32 },
+      "fechasEnFuente": { "inicioLectiva": "2025-06-03", "finLectiva": "2027-03-06", "finProductiva": "2027-09-02", "finFicha": "2027-09-02" },
+      "alertas": ["MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS", "ESTADO_SUPERA_MATRICULADOS", "VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3335717", "filaExcel": 20,
+      "programaEnFuente": "Desarrollo Publicitario", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Ana María Guerra Palacio", "emailCoincidenciaExacta": "aguerrap@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 47, "retirados": 3, "cancelados": 19, "enFormacion": 25, "enProcesoCancelacion": 0, "participando": 25 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3335718", "filaExcel": 21,
+      "programaEnFuente": "Desarrollo Publicitario", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Ana María Guerra Palacio", "emailCoincidenciaExacta": "aguerrap@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 58, "retirados": 3, "cancelados": 26, "enFormacion": 29, "enProcesoCancelacion": 0, "participando": 29 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3335719", "filaExcel": 22,
+      "programaEnFuente": "DESARROLLO PUBLICITARIO", "nivelEnFuente": "TECNÓLOGO",
+      "voceroPropuesto": { "nombreEnFuente": "PAOLO ANDRES CANTILLO LARGO", "emailCoincidenciaExacta": "pacantillo@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 47, "retirados": 2, "cancelados": 0, "enFormacion": 45, "enProcesoCancelacion": 29, "participando": 16 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3335720", "filaExcel": 23,
+      "programaEnFuente": "DESARROLLO PUBLICITARIO", "nivelEnFuente": "TECNÓLOGO",
+      "voceroPropuesto": { "nombreEnFuente": "PAOLO ANDRES CANTILLO LARGO", "emailCoincidenciaExacta": "pacantillo@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 54, "retirados": 3, "cancelados": 0, "enFormacion": 51, "enProcesoCancelacion": 32, "participando": 19 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466214", "filaExcel": 24,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "LUZ JENNY HERRERA SEPULVEDA", "emailCoincidenciaExacta": "ljherrera@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "GLORIA OSORIO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 75, "retirados": 7, "cancelados": 13, "enFormacion": 55, "enProcesoCancelacion": 0, "participando": 55 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2028-01-09", "finProductiva": "2028-07-09", "finFicha": "2028-07-09" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3388590", "filaExcel": 25,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "LUZ JENNY HERRERA SEPULVEDA", "emailCoincidenciaExacta": "ljherrera@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "YENI SIRLEY RODRIGUEZ", "emailCoincidenciaExacta": "ysrodriguez@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 58, "retirados": 13, "cancelados": 16, "enFormacion": 29, "enProcesoCancelacion": 0, "participando": 29 },
+      "fechasEnFuente": { "inicioLectiva": "2025-12-09", "finLectiva": "2027-09-08", "finProductiva": "2028-03-08", "finFicha": "2028-03-08" },
+      "alertas": [],
+      "requiereRevision": false
+    },
+    {
+      "numero": "3465956", "filaExcel": 26,
+      "programaEnFuente": "Analisis y desarrollo de software", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Alejandro Zabala Diaz", "emailCoincidenciaExacta": "azabalad@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 71, "retirados": 1, "cancelados": 0, "enFormacion": 70, "enProcesoCancelacion": 10, "participando": 60 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2028-01-09", "finProductiva": "2028-07-09", "finFicha": "2029-01-10" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3607670", "filaExcel": 28,
+      "programaEnFuente": "TECNICO", "nivelEnFuente": "OPERACIONES DE COMERCIO EXTERIOR",
+      "voceroPropuesto": { "nombreEnFuente": "Sindy Lorena Nieto", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "NORA MONTOYA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 65, "retirados": 0, "cancelados": 0, "enFormacion": 65, "enProcesoCancelacion": 0, "participando": 65 },
+      "fechasEnFuente": { "inicioLectiva": "2026-09-21", "finLectiva": "2027-06-21", "finProductiva": "2027-12-21", "finFicha": "2028-06-20" },
+      "alertas": ["PROGRAMA_Y_NIVEL_PARECEN_INVERTIDOS", "VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3607671", "filaExcel": 29,
+      "programaEnFuente": "TECNICO", "nivelEnFuente": "OPERACIONES DE COMERCIO EXTERIOR",
+      "voceroPropuesto": { "nombreEnFuente": "Sindy Lorena Nieto", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "MAURICIO JIMENEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 61, "retirados": 0, "cancelados": 0, "enFormacion": 61, "enProcesoCancelacion": 0, "participando": 61 },
+      "fechasEnFuente": { "inicioLectiva": "2026-09-21", "finLectiva": "2027-06-21", "finProductiva": "2027-12-21", "finFicha": "2028-06-20" },
+      "alertas": ["PROGRAMA_Y_NIVEL_PARECEN_INVERTIDOS", "VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3235869", "filaExcel": 30,
+      "programaEnFuente": "Análisis y Desarrollo de Software", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Juan Antonio Hernández Estrada", "emailCoincidenciaExacta": "jahernandeze@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 61, "retirados": 6, "cancelados": 21, "enFormacion": 29, "enProcesoCancelacion": 5, "participando": 29 },
+      "fechasEnFuente": { "inicioLectiva": "2025-06-03", "finLectiva": "2027-03-06", "finProductiva": "2027-09-02", "finFicha": "2027-09-02" },
+      "alertas": ["MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS", "PARTICIPANDO_DIFIERE_DE_FORMACION_MENOS_PROCESO", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3235870", "filaExcel": 31,
+      "programaEnFuente": "Análisis y Desarrollo de Software", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Juan Antonio Hernández Estrada", "emailCoincidenciaExacta": "jahernandeze@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 58, "retirados": 7, "cancelados": 23, "enFormacion": 25, "enProcesoCancelacion": 3, "participando": 25 },
+      "fechasEnFuente": { "inicioLectiva": "2025-06-03", "finLectiva": "2027-03-06", "finProductiva": "2027-09-02", "finFicha": "2027-09-02" },
+      "alertas": ["MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS", "PARTICIPANDO_DIFIERE_DE_FORMACION_MENOS_PROCESO", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3336142", "filaExcel": 32,
+      "programaEnFuente": "ANÁLISIS Y DESARROLLO DE SOFTWARE", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Juan Antonio Hernández Estrada", "emailCoincidenciaExacta": "jahernandeze@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 50, "retirados": 3, "cancelados": 10, "enFormacion": 25, "enProcesoCancelacion": 19, "participando": 25 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS", "PARTICIPANDO_DIFIERE_DE_FORMACION_MENOS_PROCESO", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3336143", "filaExcel": 33,
+      "programaEnFuente": "ANÁLISIS Y DESARROLLO DE SOFTWARE", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Alejandro Zabala Diaz", "emailCoincidenciaExacta": "azabalad@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 49, "retirados": 9, "cancelados": 18, "enFormacion": 22, "enProcesoCancelacion": 3, "participando": 19 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3607744", "filaExcel": 34,
+      "programaEnFuente": "ANÁLISIS Y DESARROLLO DE SOFTWARE", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Alejandro Zabala Diaz", "emailCoincidenciaExacta": "azabalad@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "ANA PATRICIA GOMEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": null, "retirados": null, "cancelados": null, "enFormacion": null, "enProcesoCancelacion": null, "participando": null },
+      "fechasEnFuente": { "inicioLectiva": null, "finLectiva": null, "finProductiva": null, "finFicha": null },
+      "alertas": ["ESTADISTICAS_INCOMPLETAS", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3335820", "filaExcel": 35,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "GLORIA AMPARO CHARRIA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "JOHANA ELVIRA ORTIZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 40, "retirados": 0, "cancelados": 0, "enFormacion": 40, "enProcesoCancelacion": 0, "participando": 40 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3335822", "filaExcel": 36,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "GLORIA AMPARO CHARRIA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "GLORIA OSORIO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 40, "retirados": 0, "cancelados": 0, "enFormacion": 40, "enProcesoCancelacion": 0, "participando": 40 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3335816", "filaExcel": 37,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "Angela Casanova", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "YENI SIRLEY RODRIGUEZ", "emailCoincidenciaExacta": "ysrodriguez@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 45, "retirados": 4, "cancelados": null, "enFormacion": 41, "enProcesoCancelacion": 5, "participando": 36 },
+      "fechasEnFuente": { "inicioLectiva": "2025-09-29", "finLectiva": "2027-07-01", "finProductiva": "2027-12-28", "finFicha": "2027-12-28" },
+      "alertas": ["ESTADISTICAS_INCOMPLETAS", "VOCERO_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3388591", "filaExcel": 38,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "DIANA MARIA QUIROZ", "emailCoincidenciaExacta": "dmquiroz@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "MAURICIO JIMENEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 58, "retirados": 6, "cancelados": 10, "enFormacion": 42, "enProcesoCancelacion": 9, "participando": 33 },
+      "fechasEnFuente": { "inicioLectiva": "2025-12-09", "finLectiva": "2027-09-08", "finProductiva": "2028-03-08", "finFicha": "2028-03-08" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3388592", "filaExcel": 40,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "DIANA MARIA QUIROZ", "emailCoincidenciaExacta": "dmquiroz@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "GLORIA OSORIO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 57, "retirados": 4, "cancelados": 11, "enFormacion": 42, "enProcesoCancelacion": 11, "participando": 31 },
+      "fechasEnFuente": { "inicioLectiva": "2025-12-09", "finLectiva": "2027-09-08", "finProductiva": "2028-03-08", "finFicha": "2028-03-08" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466215", "filaExcel": 41,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "DIANA MARIA QUIROZ", "emailCoincidenciaExacta": "dmquiroz@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "JOHANA ELVIRA ORTIZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 71, "retirados": 0, "cancelados": 0, "enFormacion": 71, "enProcesoCancelacion": 5, "participando": 66 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2028-01-09", "finProductiva": "2028-07-09", "finFicha": "2028-07-09" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3388593", "filaExcel": 42,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "ADRIANA MARIA PARRA CASAS", "emailCoincidenciaExacta": "adrianaparra@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "GLORIA OSORIO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 60, "retirados": 7, "cancelados": 12, "enFormacion": 41, "enProcesoCancelacion": 4, "participando": 37 },
+      "fechasEnFuente": { "inicioLectiva": "2026-12-09", "finLectiva": "2027-09-08", "finProductiva": "2028-03-08", "finFicha": "2028-03-08" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3388594", "filaExcel": 43,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "ADRIANA MARIA PARRA CASAS", "emailCoincidenciaExacta": "adrianaparra@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "JOHANA ELVIRA ORTIZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 64, "retirados": 10, "cancelados": 7, "enFormacion": 47, "enProcesoCancelacion": 2, "participando": 45 },
+      "fechasEnFuente": { "inicioLectiva": "2026-12-09", "finLectiva": "2027-09-08", "finProductiva": "2028-03-08", "finFicha": "2028-03-08" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3388595", "filaExcel": 44,
+      "programaEnFuente": "GESTION CONTABLE DE INFORMACION FINANCIERA", "nivelEnFuente": "Tecnólogo",
+      "voceroPropuesto": { "nombreEnFuente": "ADRIANA MARIA PARRA CASAS", "emailCoincidenciaExacta": "adrianaparra@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "JOHANA ELVIRA ORTIZ CARDONA", "emailCoincidenciaExacta": "joortizc@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 67, "retirados": 6, "cancelados": 14, "enFormacion": 47, "enProcesoCancelacion": 4, "participando": 43 },
+      "fechasEnFuente": { "inicioLectiva": "2025-12-09", "finLectiva": "2027-09-08", "finProductiva": "2028-03-08", "finFicha": "2028-03-08" },
+      "alertas": [],
+      "requiereRevision": false
+    },
+    {
+      "numero": "3466216", "filaExcel": 45,
+      "programaEnFuente": "GESTION CONTABLE Y DE INFORMACION", "nivelEnFuente": "TECNOLOGO",
+      "voceroPropuesto": { "nombreEnFuente": "ADRIANA MARIA PARRA CASAS", "emailCoincidenciaExacta": "adrianaparra@sena.edu.co", "coincidencia": "EXACTA" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "NORA MONTOYA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 69, "retirados": 2, "cancelados": 12, "enFormacion": 55, "enProcesoCancelacion": 4, "participando": 51 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2028-01-09", "finProductiva": "2028-07-09", "finFicha": "2028-07-09" },
+      "alertas": ["ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466064", "filaExcel": 46,
+      "programaEnFuente": "ASESORIA COMERCIAL", "nivelEnFuente": "TECNICO",
+      "voceroPropuesto": { "nombreEnFuente": "DIANA RIOS OCAMPO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "GLORIA OSORIO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 70, "retirados": 8, "cancelados": 18, "enFormacion": 44, "enProcesoCancelacion": 13, "participando": 31 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2027-01-09", "finProductiva": "2027-07-10", "finFicha": "2027-07-10" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466065", "filaExcel": 47,
+      "programaEnFuente": "ASESORIA COMERCIAL", "nivelEnFuente": "TECNICO",
+      "voceroPropuesto": { "nombreEnFuente": "DIANA RIOS OCAMPO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "GLORIA OSORIO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 70, "retirados": 12, "cancelados": 22, "enFormacion": 36, "enProcesoCancelacion": 11, "participando": 25 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2027-01-09", "finProductiva": "2027-07-10", "finFicha": "2027-07-10" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466066", "filaExcel": 48,
+      "programaEnFuente": "ASESORIA COMERCIAL", "nivelEnFuente": "TECNICO",
+      "voceroPropuesto": { "nombreEnFuente": "DIANA RIOS OCAMPO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "MAURICIO JIMENEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 70, "retirados": 10, "cancelados": 24, "enFormacion": 36, "enProcesoCancelacion": 4, "participando": 32 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2027-01-09", "finProductiva": "2027-07-10", "finFicha": "2027-07-10" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3466415", "filaExcel": 49,
+      "programaEnFuente": "VENTA DE PRODUCTOS EN LINEA", "nivelEnFuente": "TECNICO",
+      "voceroPropuesto": { "nombreEnFuente": "CARLOS LIBREROS", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "JOHANA ELVIRA ORTIZ CARDONA", "emailCoincidenciaExacta": "joortizc@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 66, "retirados": 0, "cancelados": 0, "enFormacion": 64, "enProcesoCancelacion": 1, "participando": 63 },
+      "fechasEnFuente": { "inicioLectiva": "2026-04-10", "finLectiva": "2026-12-23", "finProductiva": "2027-06-23", "finFicha": "2027-06-23" },
+      "alertas": ["MATRICULADOS_DIFIERE_DE_SUMATORIA_ESTADOS", "VOCERO_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3545692", "filaExcel": 50,
+      "programaEnFuente": "VENTA DE PRODUCTOS EN LINEA", "nivelEnFuente": "TECNICO",
+      "voceroPropuesto": { "nombreEnFuente": "CARLOS LIBREROS", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "JOHANA ELVIRA ORTIZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 48, "retirados": 0, "cancelados": 0, "enFormacion": 48, "enProcesoCancelacion": 1, "participando": 47 },
+      "fechasEnFuente": { "inicioLectiva": "2026-07-06", "finLectiva": "2027-04-06", "finProductiva": "2027-10-05", "finFicha": "2027-10-05" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3545693", "filaExcel": 51,
+      "programaEnFuente": "VENTA DE PRODUCTOS EN LINEA", "nivelEnFuente": "TECNICO",
+      "voceroPropuesto": { "nombreEnFuente": "CARLOS LIBREROS", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "JOHANA ELVIRA ORTIZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 45, "retirados": 0, "cancelados": 0, "enFormacion": 45, "enProcesoCancelacion": 1, "participando": 44 },
+      "fechasEnFuente": { "inicioLectiva": "2026-07-06", "finLectiva": "2027-04-06", "finProductiva": "2027-10-05", "finFicha": "2027-10-05" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3467844", "filaExcel": 52,
+      "programaEnFuente": "ASESORIA COMERCIAL", "nivelEnFuente": "TECNICO OFERTA CERRADA",
+      "voceroPropuesto": { "nombreEnFuente": "CARLOS GONZALEZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "NORA MONTOYA", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 71, "retirados": 1, "cancelados": null, "enFormacion": null, "enProcesoCancelacion": null, "participando": null },
+      "fechasEnFuente": { "inicioLectiva": "2026-03-24", "finLectiva": "2026-12-23", "finProductiva": "2027-06-23", "finFicha": "2027-06-23" },
+      "alertas": ["ESTADISTICAS_INCOMPLETAS", "VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3545740", "filaExcel": 53,
+      "programaEnFuente": "Asesoría Comercial", "nivelEnFuente": "Técnico",
+      "voceroPropuesto": { "nombreEnFuente": "Carlos Forero", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "GLORIA OSORIO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 63, "retirados": 3, "cancelados": 9, "enFormacion": 51, "enProcesoCancelacion": 14, "participando": 37 },
+      "fechasEnFuente": { "inicioLectiva": "2026-07-06", "finLectiva": "2027-04-06", "finProductiva": "2027-10-05", "finFicha": "2027-10-05" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3545741", "filaExcel": 54,
+      "programaEnFuente": "Asesoría Comercial", "nivelEnFuente": "Técnico",
+      "voceroPropuesto": { "nombreEnFuente": "Carlos Forero", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "GLORIA OSORIO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 66, "retirados": 3, "cancelados": 8, "enFormacion": 55, "enProcesoCancelacion": 11, "participando": 44 },
+      "fechasEnFuente": { "inicioLectiva": "2026-07-06", "finLectiva": "2027-04-06", "finProductiva": "2027-10-05", "finFicha": "2027-10-05" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3545742", "filaExcel": 55,
+      "programaEnFuente": "Asesoría Comercial", "nivelEnFuente": "Técnico",
+      "voceroPropuesto": { "nombreEnFuente": "Carlos Forero", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "GLORIA OSORIO", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 63, "retirados": 1, "cancelados": 5, "enFormacion": 57, "enProcesoCancelacion": 11, "participando": 46 },
+      "fechasEnFuente": { "inicioLectiva": "2026-07-06", "finLectiva": "2027-04-06", "finProductiva": "2027-10-05", "finFicha": "2027-10-05" },
+      "alertas": ["VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3607640", "filaExcel": 56,
+      "programaEnFuente": "CONTABILIZACION DE OPERACIONES COMERCIALES Y FINANCIERAS", "nivelEnFuente": "TECNICO",
+      "voceroPropuesto": { "nombreEnFuente": "Angela Casanova", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "YENI SIRLEY RODRIGUEZ", "emailCoincidenciaExacta": "ysrodriguez@sena.edu.co", "coincidencia": "EXACTA" },
+      "estadisticasIniciales": { "matriculados": 68, "retirados": 0, "cancelados": 0, "enFormacion": 68, "enProcesoCancelacion": null, "participando": null },
+      "fechasEnFuente": { "inicioLectiva": "2026-09-21", "finLectiva": "2027-06-21", "finProductiva": "2027-12-21", "finFicha": "2028-06-20" },
+      "alertas": ["ESTADISTICAS_INCOMPLETAS", "VOCERO_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    },
+    {
+      "numero": "3607641", "filaExcel": 57,
+      "programaEnFuente": "CONTABILIZACION DE OPERACIONES COMERCIALES Y FINANCIERAS", "nivelEnFuente": "TECNICO",
+      "voceroPropuesto": { "nombreEnFuente": "Angela Casanova", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "etapaPracticaPropuesto": { "nombreEnFuente": "JOHANA ELVIRA ORTIZ", "emailCoincidenciaExacta": null, "coincidencia": "PENDIENTE_REVISION" },
+      "estadisticasIniciales": { "matriculados": 64, "retirados": 0, "cancelados": 0, "enFormacion": 64, "enProcesoCancelacion": null, "participando": null },
+      "fechasEnFuente": { "inicioLectiva": "2026-09-21", "finLectiva": "2027-06-21", "finProductiva": "2027-12-21", "finFicha": "2028-06-20" },
+      "alertas": ["ESTADISTICAS_INCOMPLETAS", "VOCERO_SIN_COINCIDENCIA_EXACTA", "ETAPA_PRACTICA_SIN_COINCIDENCIA_EXACTA"],
+      "requiereRevision": true
+    }
+  ]
+}

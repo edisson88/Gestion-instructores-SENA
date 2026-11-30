@@ -1,6 +1,10 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { normalizeText } from '../../common/utils/normalize';
+import {
+  normalizarNivelFormacion,
+  normalizarProgramaFormacion,
+  normalizeText,
+} from '../../common/utils/normalize';
 import type { AuthUser } from '../../common/auth/auth.decorators';
 import type { CodigoRolFicha } from '../../common/auth/roles.constants';
 import type { Prisma } from '../../generated/prisma/client';
@@ -76,8 +80,8 @@ export class AcademicoService {
       return await this.prisma.ficha.create({
         data: {
           numero: dto.numero.trim(),
-          programaFormacion: dto.programaFormacion.trim(),
-          nivelFormacion: normalizeText(dto.nivelFormacion),
+          programaFormacion: normalizarProgramaFormacion(dto.programaFormacion),
+          nivelFormacion: normalizarNivelFormacion(dto.nivelFormacion),
           jornada: normalizeText(dto.jornada),
           sede: normalizeText(dto.sede),
         },

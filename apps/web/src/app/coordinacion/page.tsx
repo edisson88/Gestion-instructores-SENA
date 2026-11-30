@@ -34,6 +34,9 @@ import FactCheckIcon from '@mui/icons-material/FactCheck';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { AppShell } from '@/components/AppShell';
+import { FichasPeriodosPanel } from '@/components/coordinacion/FichasPeriodosPanel';
+import { ImportacionFichasPanel } from '@/components/coordinacion/ImportacionFichasPanel';
+import { InstructoresPanel } from '@/components/coordinacion/InstructoresPanel';
 import {
   ConteoTexto,
   EstadoInformeChip,
@@ -44,10 +47,14 @@ import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import {
   isGestionRole,
+  type AsignacionItem,
   type CoordinacionDashboardResponse,
   type CoordinacionFichaRow,
+  type FichaAdminItem,
   type Periodo,
+  type RolCatalogoItem,
   type SolicitudRegistroItem,
+  type UsuarioItem,
 } from '@/lib/types';
 
 export default function CoordinacionDashboardPage() {
@@ -59,6 +66,10 @@ export default function CoordinacionDashboardPage() {
   const [periodoId, setPeriodoId] = useState('');
   const [dashboard, setDashboard] = useState<CoordinacionDashboardResponse | null>(null);
   const [solicitudes, setSolicitudes] = useState<SolicitudRegistroItem[]>([]);
+  const [usuarios, setUsuarios] = useState<UsuarioItem[]>([]);
+  const [fichasAdmin, setFichasAdmin] = useState<FichaAdminItem[]>([]);
+  const [asignaciones, setAsignaciones] = useState<AsignacionItem[]>([]);
+  const [rolesFicha, setRolesFicha] = useState<RolCatalogoItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -88,14 +99,23 @@ export default function CoordinacionDashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const [listaPeriodos, dash, sols] = await Promise.all([
-        api.listarPeriodos(),
-        api.dashboardCoordinacion(selectedPeriodoId || undefined),
-        api.listarSolicitudes(),
-      ]);
+      const [listaPeriodos, dash, sols, listaUsuarios, listaFichas, listaAsigs, listaRolesFicha] =
+        await Promise.all([
+          api.listarPeriodos(),
+          api.dashboardCoordinacion(selectedPeriodoId || undefined),
+          api.listarSolicitudes(),
+          api.listarUsuarios(),
+          api.listarFichas(),
+          api.listarAsignaciones(),
+          api.listarRoles('FICHA'),
+        ]);
       setPeriodos(listaPeriodos);
       setDashboard(dash);
       setSolicitudes(sols);
+      setUsuarios(listaUsuarios);
+      setFichasAdmin(listaFichas);
+      setAsignaciones(listaAsigs);
+      setRolesFicha(listaRolesFicha);
       if (!selectedPeriodoId && dash.periodo) {
         setPeriodoId(dash.periodo.id);
       }
@@ -209,8 +229,11 @@ export default function CoordinacionDashboardPage() {
         {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
         {feedback && <Alert severity="success" onClose={() => setFeedback(null)}>{feedback}</Alert>}
 
-        <Tabs value={tab} onChange={(_, v) => setTab(v)}>
+        <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="scrollable" scrollButtons="auto">
           <Tab label="Avance de fichas" />
+          <Tab label={`Instructores y asignaciones (${usuarios.filter((u) => u.rolSistema.codigo === 'INSTRUCTOR').length})`} />
+          <Tab label={`Fichas y periodos (${fichasAdmin.length})`} />
+          <Tab label="Importación línea base" />
           <Tab
             label={
               <Badge color="warning" badgeContent={dashboard?.solicitudesPendientes ?? 0} sx={{ pr: 1.5 }}>
@@ -305,7 +328,8 @@ export default function CoordinacionDashboardPage() {
                     <TableRow sx={{ bgcolor: 'grey.100' }}>
                       <TableCell><strong>Ficha / Programa</strong></TableCell>
                       <TableCell><strong>Instructor responsable</strong></TableCell>
-                      <TableCell><strong>Estado</strong></TableCell>
+                      <TableCell><strong>Línea base (heredada)</strong></TableCell>
+                      <TableCell><strong>Reportado (SOFIA Plus)</strong></TableCell>
                       <TableCell align="right"><strong>Evaluados</strong></TableCell>
                       <TableCell align="right"><strong>Completos</strong></TableCell>
                       <TableCell align="right"><strong>Pendientes</strong></TableCell>
@@ -317,7 +341,7 @@ export default function CoordinacionDashboardPage() {
                   <TableBody>
                     {dashboard.fichas.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
+                        <TableCell colSpan={10} align="center" sx={{ py: 4 }}>
                           <Typography variant="body2" color="text.secondary">
                             No hay fichas activas registradas.
                           </Typography>
@@ -360,6 +384,30 @@ export default function CoordinacionDashboardPage() {
                             {row.etapaProductiva && row.etapaProductiva.length > 0 && (
                               <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                                 E. Prod.: {row.etapaProductiva.map((t) => t.nombreCompleto).join(', ')}
+                              </Typography>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {row.lineaBase ? (
+                              <Stack spacing={0.5} sx={{ alignItems: 'flex-start' }}>
+                                <Chip
+                                  size="small"
+                                  color={row.lineaBase.estadoRevision === 'REVISADO' ? 'success' : 'warning'}
+                                  variant="outlined"
+                                  label={
+                                    row.lineaBase.estadoRevision === 'REVISADO'
+                                      ? 'Línea base revisada'
+                                      : 'Datos iniciales pendientes de revisión'
+                                  }
+                                />
+                                <Typography variant="caption" color="text.secondary">
+                                  Mat: {row.lineaBase.matriculados ?? '—'} · Form: {row.lineaBase.enFormacion ?? '—'} · Part:{' '}
+                                  {row.lineaBase.participando ?? '—'}
+                                </Typography>
+                              </Stack>
+                            ) : (
+                              <Typography variant="caption" color="text.secondary">
+                                Sin línea base
                               </Typography>
                             )}
                           </TableCell>
@@ -437,18 +485,48 @@ export default function CoordinacionDashboardPage() {
                   <Stack spacing={0.75}>
                     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                       <Typography variant="subtitle2" color="secondary">
-                        Módulos preparados para Etapa 2
+                        Próximos módulos de Etapa 2
                       </Typography>
-                      <Chip size="small" label="Próxima etapa" variant="outlined" />
+                      <Chip size="small" label="En construcción" variant="outlined" />
                     </Stack>
                     <Typography variant="body2" color="text.secondary">
-                      Informes detallados del vocero (cancelaciones, condicionamientos y análisis), informes transversales y consola visual de importación supervisada de instructores (servicio API ya disponible).
+                      Formularios detallados del vocero (cancelaciones, condicionamientos y análisis) e informes transversales/complementarios/etapa productiva.
                     </Typography>
                   </Stack>
                 </CardContent>
               </Card>
             </Stack>
           )
+        ) : tab === 1 ? (
+          <InstructoresPanel
+            currentUser={user}
+            usuarios={usuarios}
+            periodos={periodos}
+            periodoId={periodoId}
+            fichas={fichasAdmin}
+            asignaciones={asignaciones}
+            rolesFicha={rolesFicha}
+            onRefresh={() => cargar(periodoId || undefined)}
+            onFeedback={setFeedback}
+            onError={setError}
+          />
+        ) : tab === 2 ? (
+          <FichasPeriodosPanel
+            periodos={periodos}
+            fichas={fichasAdmin}
+            onRefresh={() => cargar(periodoId || undefined)}
+            onFeedback={setFeedback}
+            onError={setError}
+          />
+        ) : tab === 3 ? (
+          <ImportacionFichasPanel
+            periodos={periodos}
+            periodoId={periodoId}
+            usuarios={usuarios}
+            onRefresh={() => cargar(periodoId || undefined)}
+            onFeedback={setFeedback}
+            onError={setError}
+          />
         ) : (
           <TableContainer component={Paper} variant="outlined">
             <Table size="small">

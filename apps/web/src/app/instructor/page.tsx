@@ -12,6 +12,10 @@ import {
   CardContent,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
   Grid,
   MenuItem,
@@ -19,6 +23,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
 import EditNoteIcon from '@mui/icons-material/EditNote';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { AppShell } from '@/components/AppShell';
@@ -31,7 +36,14 @@ import {
 } from '@/components/StatusChips';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
-import type { MisFichasResponse, Periodo } from '@/lib/types';
+import { isGestionRole, type InstructorFichaItem, type MisFichasResponse, type Periodo } from '@/lib/types';
+
+function parseOptionalInt(raw: string): { ok: true; value: number | null } | { ok: false } {
+  const t = raw.trim();
+  if (t === '') return { ok: true, value: null };
+  if (!/^\d+$/.test(t)) return { ok: false };
+  return { ok: true, value: Number(t) };
+}
 
 export default function InstructorHomePage() {
   const { user, loading: authLoading } = useAuth();
@@ -42,12 +54,74 @@ export default function InstructorHomePage() {
   const [data, setData] = useState<MisFichasResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  // Diálogo de edición de estadísticas (línea base)
+  const [editItem, setEditItem] = useState<InstructorFichaItem | null>(null);
+  const [fMatriculados, setFMatriculados] = useState('');
+  const [fEnFormacion, setFEnFormacion] = useState('');
+  const [fParticipando, setFParticipando] = useState('');
+  const [fRetirados, setFRetirados] = useState('');
+  const [fCancelados, setFCancelados] = useState('');
+  const [fEnProceso, setFEnProceso] = useState('');
+  const [fFechaCorte, setFFechaCorte] = useState('');
+  const [fObs, setFObs] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
+
+  const abrirEditarEstadisticas = (item: InstructorFichaItem) => {
+    const lb = item.lineaBase;
+    setEditItem(item);
+    setFMatriculados(lb?.matriculados !== null && lb?.matriculados !== undefined ? String(lb.matriculados) : '');
+    setFEnFormacion(lb?.enFormacion !== null && lb?.enFormacion !== undefined ? String(lb.enFormacion) : '');
+    setFParticipando(lb?.participando !== null && lb?.participando !== undefined ? String(lb.participando) : '');
+    setFRetirados(lb?.retirados !== null && lb?.retirados !== undefined ? String(lb.retirados) : '');
+    setFCancelados(lb?.cancelados !== null && lb?.cancelados !== undefined ? String(lb.cancelados) : '');
+    setFEnProceso(lb?.enProcesoCancelacion !== null && lb?.enProcesoCancelacion !== undefined ? String(lb.enProcesoCancelacion) : '');
+    setFFechaCorte(lb?.fechaCorte ?? '');
+    setFObs(lb?.observacionRevision ?? '');
+  };
+
+  const guardarEstadisticas = async () => {
+    if (!editItem || !data?.periodo) return;
+    setError(null);
+    const pMat = parseOptionalInt(fMatriculados);
+    const pForm = parseOptionalInt(fEnFormacion);
+    const pPart = parseOptionalInt(fParticipando);
+    const pRet = parseOptionalInt(fRetirados);
+    const pCanc = parseOptionalInt(fCancelados);
+    const pProc = parseOptionalInt(fEnProceso);
+    if (!pMat.ok || !pForm.ok || !pPart.ok || !pRet.ok || !pCanc.ok || !pProc.ok) {
+      setError('Todas las estadísticas deben ser números enteros mayores o iguales a cero (o vacíos).');
+      return;
+    }
+
+    setEditSaving(true);
+    try {
+      await api.actualizarLineaBaseInstructor(editItem.ficha.id, data.periodo.id, {
+        matriculados: pMat.value,
+        enFormacion: pForm.value,
+        participando: pPart.value,
+        retirados: pRet.value,
+        cancelados: pCanc.value,
+        enProcesoCancelacion: pProc.value,
+        fechaCorte: fFechaCorte || null,
+        observacionRevision: fObs.trim() || null,
+      });
+      setFeedback(`Estadísticas de la ficha ${editItem.ficha.numero} actualizadas correctamente.`);
+      setEditItem(null);
+      await cargar(periodoId || undefined);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No fue posible actualizar las estadísticas.');
+    } finally {
+      setEditSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (authLoading) return;
     if (!user) router.replace('/login');
     else if (user.debeCambiarPassword) router.replace('/cambiar-password');
-    else if (user.rolSistema !== 'INSTRUCTOR') router.replace('/coordinacion');
+    else if (isGestionRole(user.rolSistema)) router.replace('/coordinacion');
   }, [user, authLoading, router]);
 
   const cargar = useCallback(async (selectedPeriodoId?: string) => {
@@ -71,12 +145,12 @@ export default function InstructorHomePage() {
   }, []);
 
   useEffect(() => {
-    if (!authLoading && user?.rolSistema === 'INSTRUCTOR' && !user.debeCambiarPassword) {
+    if (!authLoading && user && !isGestionRole(user.rolSistema) && !user.debeCambiarPassword) {
       void cargar(periodoId || undefined);
     }
   }, [authLoading, user, periodoId, cargar]);
 
-  if (authLoading || !user || user.rolSistema !== 'INSTRUCTOR') {
+  if (authLoading || !user || isGestionRole(user.rolSistema)) {
     return null;
   }
 
@@ -115,7 +189,8 @@ export default function InstructorHomePage() {
           )}
         </Stack>
 
-        {error && <Alert severity="error">{error}</Alert>}
+        {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
+        {feedback && <Alert severity="success" onClose={() => setFeedback(null)}>{feedback}</Alert>}
 
         {loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
@@ -159,6 +234,84 @@ export default function InstructorHomePage() {
 
                       <Divider />
 
+                      {item.lineaBase && (
+                        <Box
+                          sx={{
+                            p: 1.5,
+                            borderRadius: 1.5,
+                            bgcolor: 'grey.50',
+                            border: '1px solid',
+                            borderColor: 'divider',
+                          }}
+                        >
+                          <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1, flexWrap: 'wrap' }}
+                          >
+                            <Typography variant="caption" color="secondary" sx={{ fontWeight: 700 }}>
+                              Estadísticas iniciales de la ficha (línea base)
+                            </Typography>
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              color={item.lineaBase.estadoRevision === 'REVISADO' ? 'success' : 'warning'}
+                              label={
+                                item.lineaBase.estadoRevision === 'REVISADO'
+                                  ? 'Estadísticas actualizadas'
+                                  : 'Datos iniciales pendientes de revisión'
+                              }
+                            />
+                          </Stack>
+
+                          <Grid container spacing={1}>
+                            <Grid size={4}>
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                Matriculados
+                              </Typography>
+                              <ConteoTexto valor={item.lineaBase.matriculados} />
+                            </Grid>
+                            <Grid size={4}>
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                En formación
+                              </Typography>
+                              <ConteoTexto valor={item.lineaBase.enFormacion} />
+                            </Grid>
+                            <Grid size={4}>
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                Participando
+                              </Typography>
+                              <ConteoTexto valor={item.lineaBase.participando} />
+                            </Grid>
+                            <Grid size={4}>
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                Retirados
+                              </Typography>
+                              <ConteoTexto valor={item.lineaBase.retirados} />
+                            </Grid>
+                            <Grid size={4}>
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                Cancelados
+                              </Typography>
+                              <ConteoTexto valor={item.lineaBase.cancelados} />
+                            </Grid>
+                            <Grid size={4}>
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                En proc. canc.
+                              </Typography>
+                              <ConteoTexto valor={item.lineaBase.enProcesoCancelacion} />
+                            </Grid>
+                          </Grid>
+
+                          {(item.lineaBase.inicioLectiva || item.lineaBase.finFicha) && (
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+                              Lectiva: {item.lineaBase.inicioLectiva ?? '—'} → {item.lineaBase.finLectiva ?? '—'} · Fin ficha:{' '}
+                              {item.lineaBase.finFicha ?? '—'}
+                            </Typography>
+                          )}
+                        </Box>
+                      )}
+
                       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                         <Typography variant="caption" color="text.secondary">
                           Juicios SOFIA Plus:
@@ -201,15 +354,27 @@ export default function InstructorHomePage() {
                   </CardContent>
 
                   <CardActions sx={{ px: 2, pb: 2, pt: 0, justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-                    <Button
-                      component={Link}
-                      href={`/instructor/fichas/${item.ficha.id}?periodoId=${data.periodo!.id}`}
-                      variant="contained"
-                      size="small"
-                      startIcon={<EditNoteIcon />}
-                    >
-                      Diligenciar juicios SOFIA Plus
-                    </Button>
+                    <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
+                      <Button
+                        component={Link}
+                        href={`/instructor/fichas/${item.ficha.id}?periodoId=${data.periodo!.id}`}
+                        variant="contained"
+                        size="small"
+                        startIcon={<EditNoteIcon />}
+                      >
+                        Juicios SOFIA Plus
+                      </Button>
+                      <Button
+                        variant="outlined"
+                        color="secondary"
+                        size="small"
+                        startIcon={<EditIcon />}
+                        disabled={data.periodo!.estado !== 'ABIERTO'}
+                        onClick={() => abrirEditarEstadisticas(item)}
+                      >
+                        Editar estadísticas
+                      </Button>
+                    </Stack>
                     {item.soporteVigente && (
                       <Button
                         component="a"
@@ -245,6 +410,104 @@ export default function InstructorHomePage() {
           </CardContent>
         </Card>
       </Stack>
+
+      {/* Diálogo para editar estadísticas de la ficha */}
+      <Dialog open={Boolean(editItem)} onClose={() => setEditItem(null)} fullWidth maxWidth="sm">
+        <DialogTitle>
+          Editar estadísticas — Ficha {editItem?.ficha.numero}
+        </DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            <Typography variant="body2" color="text.secondary">
+              {editItem?.ficha.programaFormacion} · Todos los valores son enteros ≥ 0 (deja vacío si está sin diligenciar).
+            </Typography>
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 6, sm: 4 }}>
+                <TextField
+                  label="Matriculados"
+                  type="number"
+                  slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                  value={fMatriculados}
+                  onChange={(e) => setFMatriculados(e.target.value)}
+                  fullWidth
+                />
+              </Grid>
+              <Grid size={{ xs: 6, sm: 4 }}>
+                <TextField
+                  label="En formación"
+                  type="number"
+                  slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                  value={fEnFormacion}
+                  onChange={(e) => setFEnFormacion(e.target.value)}
+                  fullWidth
+                />
+              </Grid>
+              <Grid size={{ xs: 6, sm: 4 }}>
+                <TextField
+                  label="Participando"
+                  type="number"
+                  slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                  value={fParticipando}
+                  onChange={(e) => setFParticipando(e.target.value)}
+                  fullWidth
+                />
+              </Grid>
+              <Grid size={{ xs: 6, sm: 4 }}>
+                <TextField
+                  label="Retirados"
+                  type="number"
+                  slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                  value={fRetirados}
+                  onChange={(e) => setFRetirados(e.target.value)}
+                  fullWidth
+                />
+              </Grid>
+              <Grid size={{ xs: 6, sm: 4 }}>
+                <TextField
+                  label="Cancelados"
+                  type="number"
+                  slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                  value={fCancelados}
+                  onChange={(e) => setFCancelados(e.target.value)}
+                  fullWidth
+                />
+              </Grid>
+              <Grid size={{ xs: 6, sm: 4 }}>
+                <TextField
+                  label="En proc. cancelación"
+                  type="number"
+                  slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                  value={fEnProceso}
+                  onChange={(e) => setFEnProceso(e.target.value)}
+                  fullWidth
+                />
+              </Grid>
+            </Grid>
+            <TextField
+              label="Fecha de corte (opcional)"
+              type="date"
+              slotProps={{ inputLabel: { shrink: true } }}
+              value={fFechaCorte}
+              onChange={(e) => setFFechaCorte(e.target.value)}
+              fullWidth
+            />
+            <TextField
+              label="Observaciones (opcional)"
+              value={fObs}
+              onChange={(e) => setFObs(e.target.value)}
+              multiline
+              minRows={2}
+              fullWidth
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditItem(null)}>Cancelar</Button>
+          <Button variant="contained" onClick={guardarEstadisticas} disabled={editSaving}>
+            {editSaving ? 'Guardando...' : 'Guardar estadísticas'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </AppShell>
   );
 }

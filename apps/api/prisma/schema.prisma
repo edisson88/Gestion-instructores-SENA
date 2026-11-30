@@ -75,6 +75,12 @@ enum EstadoSoporte {
   DEVUELTO
 }
 
+enum EstadoRevisionLineaBase {
+  PENDIENTE_REVISION
+  REVISADO
+  DESCARTADO
+}
+
 enum TipoSoporte {
   REPORTE_JUICIOS_SOFIA
   REGISTRO_VOCERO
@@ -146,6 +152,8 @@ model Usuario {
   juiciosActualizados        JuicioEvaluativo[]    @relation("JuicioActualizador")
   soportesRegistrados        VinculoSoporte[]      @relation("SoporteRegistrador")
   soportesRevisados          VinculoSoporte[]      @relation("SoporteRevisor")
+  lineasBaseImportadas       LineaBaseFicha[]      @relation("LineaBaseImportador")
+  lineasBaseRevisadas        LineaBaseFicha[]      @relation("LineaBaseRevisor")
 
   @@index([rolSistemaId, estado])
   @@map("usuarios")
@@ -159,6 +167,8 @@ model PerfilInstructor {
   numeroDocumento String        @map("numero_documento")
   telefono        String?
   areaFormacion   String?       @map("area_formacion")
+  /// Rol de referencia proveniente del listado fuente (informativo, no otorga permisos).
+  rolFuente       String?       @map("rol_fuente")
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
 
@@ -262,6 +272,7 @@ model Ficha {
   informesTransversal InformeTransversal[]
   juicios             JuicioEvaluativo[]
   soportes            VinculoSoporte[]
+  lineasBase          LineaBaseFicha[]
 
   @@index([estado])
   @@map("fichas")
@@ -526,4 +537,53 @@ model VinculoSoporte {
   @@index([informeTransversalId])
   @@index([analisisTransversalId])
   @@map("vinculos_soporte")
+}
+
+// -----------------------------------------------------------------------------
+// Línea base de fichas (datos iniciales heredados, separados de informes)
+// -----------------------------------------------------------------------------
+
+/// Cifras heredadas para revisión. NUNCA sobrescriben informes de instructores.
+/// La fecha de corte es desconocida y permanece NULL.
+model LineaBaseFicha {
+  id                           String                  @id @default(uuid()) @db.Uuid
+  fichaId                      String                  @map("ficha_id") @db.Uuid
+  fuente                       String
+  filaExcel                    Int                     @map("fila_excel")
+  fechaCorte                   DateTime?               @map("fecha_corte") @db.Date
+  programaEnFuente             String                  @map("programa_en_fuente")
+  nivelEnFuente                String?                 @map("nivel_en_fuente")
+  voceroNombreFuente           String?                 @map("vocero_nombre_fuente")
+  voceroEmailExacto            String?                 @map("vocero_email_exacto")
+  voceroCoincidencia           String                  @map("vocero_coincidencia")
+  etapaPracticaNombreFuente    String?                 @map("etapa_practica_nombre_fuente")
+  etapaPracticaEmailExacto     String?                 @map("etapa_practica_email_exacto")
+  etapaPracticaCoincidencia    String                  @map("etapa_practica_coincidencia")
+  matriculados                 Int?
+  retirados                    Int?
+  cancelados                   Int?
+  enFormacion                  Int?                    @map("en_formacion")
+  enProcesoCancelacion         Int?                    @map("en_proceso_cancelacion")
+  participando                 Int?
+  inicioLectiva                DateTime?               @map("inicio_lectiva") @db.Date
+  finLectiva                   DateTime?               @map("fin_lectiva") @db.Date
+  finProductiva                DateTime?               @map("fin_productiva") @db.Date
+  finFicha                     DateTime?               @map("fin_ficha") @db.Date
+  alertas                      String[]                @default([])
+  requiereRevision             Boolean                 @default(true) @map("requiere_revision")
+  estadoRevision               EstadoRevisionLineaBase @default(PENDIENTE_REVISION) @map("estado_revision")
+  observacionRevision          String?                 @map("observacion_revision")
+  importadoPorId               String?                 @map("importado_por_id") @db.Uuid
+  revisadoPorId                String?                 @map("revisado_por_id") @db.Uuid
+  revisadoEn                   DateTime?               @map("revisado_en")
+  createdAt                    DateTime                @default(now()) @map("created_at")
+  updatedAt                    DateTime                @updatedAt @map("updated_at")
+
+  ficha        Ficha    @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+  importadoPor Usuario? @relation("LineaBaseImportador", fields: [importadoPorId], references: [id], onDelete: SetNull)
+  revisadoPor  Usuario? @relation("LineaBaseRevisor", fields: [revisadoPorId], references: [id], onDelete: SetNull)
+
+  @@unique([fichaId, fuente])
+  @@index([estadoRevision])
+  @@map("lineas_base_ficha")
 }

@@ -12,4 +12,4 @@ import { AcademicoService } from './academico.service';
   providers: [AcademicoService],
   exports: [AcademicoService],
 })
-export class AcademicoModule {}
+export class AcademicoModule { }
