@@ -63,7 +63,7 @@ Webapp para la gestión manual de informes finales de instructores y seguimiento
 - `usuarios`: CRUD de usuarios, contraseña temporal e `ImportacionInstructoresService` (previsualizar/aplicar JSON anti-duplicados).
 - `academico`: `GET /api/roles`, CRUD de periodos, fichas y asignaciones.
 - `solicitudes`: solicitud pública (`PENDIENTE`) + listado, aprobación y rechazo por coordinación.
-- `instructor`: `GET /api/instructor/mis-fichas` (incluye `lineaBase`, `juicioResumen`, `soporteVigente`), `POST /api/instructor/fichas` (registro manual de ficha + autoasignación) y `PUT /api/instructor/fichas/:fichaId/periodos/:periodoId/linea-base`.
+- `instructor`: `GET /api/instructor/mis-fichas`, `GET /api/instructor/fichas-disponibles`, `POST /api/instructor/fichas/vincular` (selector desplegable de fichas existentes), `POST /api/instructor/fichas` (crear ficha nueva) y `PUT /api/instructor/fichas/:fichaId/periodos/:periodoId/linea-base`.
 - `juicios`: `GET/PUT /api/fichas/:fichaId/periodos/:periodoId/juicios` (SOFIA Plus + vínculo OneDrive).
 - `informe-vocero`: `GET/PUT /api/fichas/:fichaId/periodos/:periodoId/informe-vocero`, `POST/DELETE .../cancelaciones`, `POST/DELETE .../condicionamientos` y `POST .../soportes` (solo editable por rol `VOCERO` en periodo abierto; lectura para asignados y Coordinación/Admin).
 - `informe-transversal`: `GET/PUT /api/fichas/:fichaId/periodos/:periodoId/informe-transversal`, `POST/DELETE .../aprendices-pendientes`, `POST .../soportes` y `GET/PUT/POST /api/periodos/:periodoId/analisis-transversal` (editable por roles `TRANSVERSAL`, `COMPLEMENTARIO`, `ETAPA_PRODUCTIVA` en periodo abierto; consulta y revisión para Coordinación/Admin).
@@ -74,16 +74,16 @@ Webapp para la gestión manual de informes finales de instructores y seguimiento
 
 ### Frontend (`apps/web/src/`)
 - `/login`, `/solicitar-acceso`, `/cambiar-password`.
-- `/instructor`: tarjetas de fichas asignadas con estadísticas de línea base editables (*«Editar estadísticas»*), acceso a *«Juicios SOFIA Plus»* y botón *«Registrar ficha»* (`components/instructor/RegistrarFichaDialog.tsx`).
-- `/instructor/fichas/[fichaId]`: formulario manual de Juicios evaluativos SOFIA Plus + OneDrive con instrucciones de compartido en lectura.
-- `/instructor/fichas/[fichaId]/vocero`: formulario completo de Informe del Vocero (resumen, análisis del vocero, aprendices reportados para cancelación, condicionamientos sin levantar y 4 vínculos OneDrive HTTPS; modo consulta y revisión de soportes para Coordinación).
-- `/instructor/fichas/[fichaId]/transversal`: formulario de Informe Transversal / Complementario / Etapa Productiva por ficha (registro general, competencias, aprendices pendientes de evidencia y 2 vínculos OneDrive HTTPS; consulta y revisión para Coordinación).
-- `/instructor/analisis-transversal`: análisis general del periodo por instructor + soporte OneDrive HTTPS.
+- `/instructor`: tarjetas diferenciadas por rol en cada ficha (el Vocero ve Juicios SOFIA Plus, Informe del vocero y Editar estadísticas; Transversal/Complementario/Etapa Productiva ve estadísticas en solo lectura + únicamente el botón *Informe transversal*), más botón *Registrar ficha* con selector desplegable de fichas existentes (y pestaña secundaria para crear ficha nueva).
+- `/instructor/fichas/[fichaId]`: formulario manual de Juicios evaluativos SOFIA Plus + OneDrive (también en modo consulta desde Coordinación).
+- `/instructor/fichas/[fichaId]/vocero`: formulario de Informe del Vocero con 3 secciones (resumen y análisis del vocero, aprendices reportados para cancelación y condicionamientos sin levantar; modo consulta para Coordinación).
+- `/instructor/fichas/[fichaId]/transversal`: formulario de Informe Transversal / Complementario / Etapa Productiva con 2 secciones (registro general/competencias y aprendices pendientes de evidencia; sin soportes OneDrive; modo consulta para Coordinación).
+- `/instructor/analisis-transversal`: análisis general del periodo por instructor (sin soportes OneDrive).
 - `/coordinacion`:
   - Pestaña **Dashboard BI** (primera vista — `DashboardBiPanel.tsx` con `recharts`: filtros interactivos en cascada por Programa, Rol fuente del vocero y Ficha; KPIs dinámicos, Donut de distribución, Barras apiladas de cumplimiento, Comparativo horizontal por programa/ficha y LineChart de evolución histórica por ficha).
   - Pestaña **Fichas y estadísticas** (segunda vista: 6 tarjetas KPI de la línea base separadas de SOFIA Plus, búsqueda/filtro por estado y tabla con Ficha/Programa, Vocero, Transversal, Etapa Productiva y los 6 contadores `Mat`, `Form`, `Part`, `Ret`, `Canc`, `Proc`).
   - Pestaña **Juicios SOFIA Plus** (tercera vista: KPIs SOFIA Plus, avance de diligenciamiento y revisión de soportes OneDrive).
-  - Pestaña **Informes de vocero** (KPIs de avance, cancelaciones, condicionamientos y soportes OneDrive del vocero + acceso a detalle/revisión).
+  - Pestaña **Informes de vocero** (KPIs de avance, cancelaciones, condicionamientos y análisis del vocero + acceso a detalle).
   - Pestaña **Informes transversales** (cuarta vista: KPIs de avance por ficha y análisis generales del periodo, aprendices pendientes de evidencia y soportes OneDrive + acceso a detalle/revisión).
   - Pestaña **Instructores y asignaciones** (listado de instructores, búsqueda, filtro por rol de sistema y por **rol fuente**, asignar/desactivar fichas y roles, crear usuarios, clave temporal).
   - Pestaña **Fichas y periodos** (crear/abrir/cerrar periodos, crear/buscar/activar fichas).

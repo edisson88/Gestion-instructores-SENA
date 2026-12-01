@@ -1,7 +1,11 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, Roles, type AuthUser } from '../../common/auth/auth.decorators';
-import { ActualizarLineaBaseInstructorDto, RegistrarFichaInstructorDto } from './instructor.dto';
+import {
+  ActualizarLineaBaseInstructorDto,
+  RegistrarFichaInstructorDto,
+  VincularFichaInstructorDto,
+} from './instructor.dto';
 import { InstructorService } from './instructor.service';
 
 @ApiTags('Instructor')
@@ -19,6 +23,18 @@ export class InstructorController {
     @Query('periodoId', new ParseUUIDPipe({ optional: true })) periodoId?: string,
   ) {
     return this.svc.misFichas(user, periodoId);
+  }
+
+  @Get('fichas-disponibles')
+  @ApiOperation({ summary: 'Lista las fichas activas con sus estadísticas para vincular desde el panel del instructor' })
+  listarFichasDisponibles() {
+    return this.svc.listarFichasDisponibles();
+  }
+
+  @Post('fichas/vincular')
+  @ApiOperation({ summary: 'Vincula una ficha existente al instructor autenticado con el rol seleccionado' })
+  vincularFicha(@CurrentUser() user: AuthUser, @Body() dto: VincularFichaInstructorDto) {
+    return this.svc.vincularFichaExistente(user, dto);
   }
 
   @Post('fichas')

@@ -573,3 +573,18 @@ export interface RegistrarFichaInstructorResponse {
   ficha: FichaResumen;
   asignacion: { id: string; periodoId: string; periodoCodigo: string; rol: RolAsignacion };
 }
+
+export interface FichaDisponibleInstructorItem extends FichaResumen {
+  lineaBase: {
+    matriculados: number | null;
+    retirados: number | null;
+    cancelados: number | null;
+    enFormacion: number | null;
+    enProcesoCancelacion: number | null;
+    participando: number | null;
+    inicioLectiva: string | null;
+    finLectiva: string | null;
+    finFicha: string | null;
+    estadoRevision: 'PENDIENTE_REVISION' | 'REVISADO' | 'DESCARTADO';
+  } | null;
+}

@@ -24,7 +24,6 @@ import {
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import {
   EstadoInformeChip,
-  EstadoSoporteChip,
   formatFechaHora,
   RolAsignacionChip,
 } from '@/components/StatusChips';
@@ -65,7 +64,7 @@ export function InformesTransversalPanel({ dashboard }: Props) {
   return (
     <Stack spacing={3}>
       <Grid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Card variant="outlined">
             <CardContent>
               <Typography variant="caption" color="text.secondary">
@@ -81,7 +80,7 @@ export function InformesTransversalPanel({ dashboard }: Props) {
           </Card>
         </Grid>
 
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Card variant="outlined">
             <CardContent>
               <Typography variant="caption" color="text.secondary">
@@ -97,7 +96,7 @@ export function InformesTransversalPanel({ dashboard }: Props) {
           </Card>
         </Grid>
 
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Card variant="outlined">
             <CardContent>
               <Typography variant="caption" color="text.secondary">
@@ -108,22 +107,6 @@ export function InformesTransversalPanel({ dashboard }: Props) {
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 Borrador: {mt.analisisBorrador} · Sin diligenciar: {mt.analisisSinDiligenciar}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card variant="outlined">
-            <CardContent>
-              <Typography variant="caption" color="text.secondary">
-                Soportes OneDrive
-              </Typography>
-              <Typography variant="h5" color="secondary">
-                {mt.soportesVerificados} verif.
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Pend.: {mt.soportesPendientes} · Dev.: {mt.soportesDevueltos}
               </Typography>
             </CardContent>
           </Card>
@@ -172,7 +155,6 @@ export function InformesTransversalPanel({ dashboard }: Props) {
                 <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Rol</strong></TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Estado</strong></TableCell>
                 <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Pend. evid.</strong></TableCell>
-                <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Soportes</strong></TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Actualización</strong></TableCell>
                 <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Detalle</strong></TableCell>
               </TableRow>
@@ -180,7 +162,7 @@ export function InformesTransversalPanel({ dashboard }: Props) {
             <TableBody>
               {informesFiltrados.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
+                  <TableCell colSpan={7} align="center" sx={{ py: 4 }}>
                     <Typography variant="body2" color="text.secondary">
                       {informes.length === 0
                         ? 'No hay asignaciones de Transversal, Complementario ni Etapa Productiva en este periodo.'
@@ -189,11 +171,7 @@ export function InformesTransversalPanel({ dashboard }: Props) {
                   </TableCell>
                 </TableRow>
               ) : (
-                informesFiltrados.map((row) => {
-                  const verif = row.soportesVigentes.filter((s) => s.estado === 'VERIFICADO').length;
-                  const pend = row.soportesVigentes.filter((s) => s.estado === 'PENDIENTE').length;
-                  const dev = row.soportesVigentes.filter((s) => s.estado === 'DEVUELTO').length;
-                  return (
+                informesFiltrados.map((row) => (
                     <TableRow key={`${row.ficha.id}-${row.instructor.id}`} hover>
                       <TableCell>
                         <Typography variant="body2" sx={{ fontWeight: 700 }}>
@@ -222,17 +200,6 @@ export function InformesTransversalPanel({ dashboard }: Props) {
                         </Typography>
                       </TableCell>
                       <TableCell>
-                        {row.soportesVigentes.length === 0 ? (
-                          <Typography variant="caption" color="text.secondary">
-                            Sin vínculos
-                          </Typography>
-                        ) : (
-                          <Typography variant="caption" color="text.secondary">
-                            {row.soportesVigentes.length} ({verif}V · {pend}P · {dev}D)
-                          </Typography>
-                        )}
-                      </TableCell>
-                      <TableCell>
                         <Typography variant="caption">{formatFechaHora(row.updatedAt)}</Typography>
                       </TableCell>
                       <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
@@ -247,8 +214,7 @@ export function InformesTransversalPanel({ dashboard }: Props) {
                         </Button>
                       </TableCell>
                     </TableRow>
-                  );
-                })
+                ))
               )}
             </TableBody>
           </Table>
@@ -269,7 +235,6 @@ export function InformesTransversalPanel({ dashboard }: Props) {
                 <TableCell><strong>Roles en el periodo</strong></TableCell>
                 <TableCell align="right"><strong>Fichas</strong></TableCell>
                 <TableCell><strong>Estado análisis</strong></TableCell>
-                <TableCell><strong>Soporte OneDrive</strong></TableCell>
                 <TableCell><strong>Última actualización</strong></TableCell>
                 <TableCell align="right"><strong>Detalle</strong></TableCell>
               </TableRow>
@@ -277,7 +242,7 @@ export function InformesTransversalPanel({ dashboard }: Props) {
             <TableBody>
               {analisis.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} align="center" sx={{ py: 3 }}>
+                  <TableCell colSpan={6} align="center" sx={{ py: 3 }}>
                     <Typography variant="body2" color="text.secondary">
                       No hay instructores con roles Transversal, Complementario o Etapa Productiva en este periodo.
                     </Typography>
@@ -304,9 +269,6 @@ export function InformesTransversalPanel({ dashboard }: Props) {
                     <TableCell align="right">{a.totalFichas}</TableCell>
                     <TableCell>
                       <EstadoInformeChip estado={a.estado} />
-                    </TableCell>
-                    <TableCell>
-                      <EstadoSoporteChip estado={a.soporteVigente?.estado ?? null} />
                     </TableCell>
                     <TableCell>
                       <Typography variant="caption">{formatFechaHora(a.updatedAt)}</Typography>

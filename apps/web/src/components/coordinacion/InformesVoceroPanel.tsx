@@ -106,7 +106,7 @@ export function InformesVoceroPanel({ dashboard }: Props) {
                 {mv.totalCondicionamientos}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Con análisis del vocero: {mv.conAnalisis} fichas
+                Aprendices con condicionamiento pendiente
               </Typography>
             </CardContent>
           </Card>
@@ -116,13 +116,13 @@ export function InformesVoceroPanel({ dashboard }: Props) {
           <Card variant="outlined">
             <CardContent>
               <Typography variant="caption" color="text.secondary">
-                Soportes OneDrive del vocero
+                Análisis del vocero
               </Typography>
               <Typography variant="h5" color="secondary">
-                {mv.soportesVerificados} verif.
+                {mv.conAnalisis} / {mv.totalFichas}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Pend.: {mv.soportesPendientes} · Dev.: {mv.soportesDevueltos}
+                Fichas con análisis diligenciado
               </Typography>
             </CardContent>
           </Card>
@@ -171,7 +171,6 @@ export function InformesVoceroPanel({ dashboard }: Props) {
               <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Canc.</strong></TableCell>
               <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Cond.</strong></TableCell>
               <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Análisis</strong></TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Soportes</strong></TableCell>
               <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Actualización</strong></TableCell>
               <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Detalle</strong></TableCell>
             </TableRow>
@@ -179,7 +178,7 @@ export function InformesVoceroPanel({ dashboard }: Props) {
           <TableBody>
             {filasFiltradas.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
+                <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
                   <Typography variant="body2" color="text.secondary">
                     No hay fichas que coincidan con el filtro.
                   </Typography>
@@ -188,10 +187,6 @@ export function InformesVoceroPanel({ dashboard }: Props) {
             ) : (
               filasFiltradas.map((row) => {
                 const iv = row.informeVocero;
-                const verif = iv?.soportesVigentes.filter((s) => s.estado === 'VERIFICADO').length ?? 0;
-                const pend = iv?.soportesVigentes.filter((s) => s.estado === 'PENDIENTE').length ?? 0;
-                const dev = iv?.soportesVigentes.filter((s) => s.estado === 'DEVUELTO').length ?? 0;
-                const totalSops = iv?.soportesVigentes.length ?? 0;
 
                 return (
                   <TableRow key={row.ficha.id} hover>
@@ -231,17 +226,6 @@ export function InformesVoceroPanel({ dashboard }: Props) {
                       ) : (
                         <Typography variant="caption" color="text.secondary">
                           Sin registro
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {totalSops === 0 ? (
-                        <Typography variant="caption" color="text.secondary">
-                          Sin vínculos
-                        </Typography>
-                      ) : (
-                        <Typography variant="caption" color="text.secondary">
-                          {totalSops} ({verif}V · {pend}P · {dev}D)
                         </Typography>
                       )}
                     </TableCell>

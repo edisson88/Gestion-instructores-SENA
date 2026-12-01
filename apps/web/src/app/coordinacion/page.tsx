@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Alert,
@@ -33,6 +34,7 @@ import {
 import FactCheckIcon from '@mui/icons-material/FactCheck';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import { AppShell } from '@/components/AppShell';
 import { DashboardBiPanel } from '@/components/coordinacion/DashboardBiPanel';
 import { FichasEstadisticasPanel } from '@/components/coordinacion/FichasEstadisticasPanel';
@@ -432,35 +434,42 @@ export default function CoordinacionDashboardPage() {
                               )}
                             </Stack>
                           </TableCell>
-                          <TableCell align="right">
-                            {row.soporteVigente ? (
-                              <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
-                                <Button
-                                  component="a"
-                                  href={row.soporteVigente.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  size="small"
-                                  variant="outlined"
-                                  endIcon={<OpenInNewIcon />}
-                                >
-                                  Abrir
-                                </Button>
-                                <Button
-                                  size="small"
-                                  variant="contained"
-                                  color="secondary"
-                                  startIcon={<FactCheckIcon />}
-                                  onClick={() => abrirRevision(row)}
-                                >
-                                  Revisar
-                                </Button>
-                              </Stack>
-                            ) : (
-                              <Typography variant="caption" color="text.secondary">
-                                —
-                              </Typography>
-                            )}
+                          <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                            <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
+                              <Button
+                                component={Link}
+                                href={`/instructor/fichas/${row.ficha.id}?periodoId=${dashboard.periodo!.id}`}
+                                size="small"
+                                variant="outlined"
+                                startIcon={<VisibilityIcon />}
+                              >
+                                Ver detalle
+                              </Button>
+                              {row.soporteVigente && (
+                                <>
+                                  <Button
+                                    component="a"
+                                    href={row.soporteVigente.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    size="small"
+                                    variant="outlined"
+                                    endIcon={<OpenInNewIcon />}
+                                  >
+                                    Abrir
+                                  </Button>
+                                  <Button
+                                    size="small"
+                                    variant="contained"
+                                    color="secondary"
+                                    startIcon={<FactCheckIcon />}
+                                    onClick={() => abrirRevision(row)}
+                                  >
+                                    Revisar
+                                  </Button>
+                                </>
+                              )}
+                            </Stack>
                           </TableCell>
                         </TableRow>
                       ))

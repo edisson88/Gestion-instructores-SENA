@@ -12,6 +12,7 @@ import type {
   ActualizarLineaBaseInstructorDto,
   LineaBaseRegistroFichaDto,
   RegistrarFichaInstructorDto,
+  VincularFichaInstructorDto,
 } from './instructor.dto';
 
 @Injectable()
@@ -529,6 +530,148 @@ export class InstructorService {
       fichaCreada: !resultado.fichaExistente,
       lineaBaseCreada: resultado.lineaBaseCreada,
       avisos,
+      ficha: {
+        id: resultado.ficha.id,
+        numero: resultado.ficha.numero,
+        programaFormacion: resultado.ficha.programaFormacion,
+        nivelFormacion: resultado.ficha.nivelFormacion,
+        jornada: resultado.ficha.jornada,
+        sede: resultado.ficha.sede,
+      },
+      asignacion: {
+        id: resultado.asignacion.id,
+        periodoId: resultado.periodo.id,
+        periodoCodigo: resultado.periodo.codigo,
+        rol: resultado.rol.codigo as CodigoRolFicha,
+      },
+    };
+  }
+
+  /**
+   * Lista todas las fichas activas del sistema con su última línea base,
+   * para que instructores (especialmente Transversal / Complementario / Etapa Productiva)
+   * puedan seleccionarlas de un desplegable sin digitar datos manualmente.
+   */
+  async listarFichasDisponibles() {
+    const [fichas, lineasBase] = await Promise.all([
+      this.prisma.ficha.findMany({
+        where: { estado: 'ACTIVA' },
+        orderBy: { numero: 'asc' },
+      }),
+      this.prisma.lineaBaseFicha.findMany({
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
+    const lbPorFicha = new Map<string, (typeof lineasBase)[number]>();
+    for (const lb of lineasBase) {
+      if (!lbPorFicha.has(lb.fichaId)) lbPorFicha.set(lb.fichaId, lb);
+    }
+
+    return fichas.map((f) => {
+      const lb = lbPorFicha.get(f.id) ?? null;
+      return {
+        id: f.id,
+        numero: f.numero,
+        programaFormacion: f.programaFormacion,
+        nivelFormacion: f.nivelFormacion,
+        jornada: f.jornada,
+        sede: f.sede,
+        lineaBase: lb
+          ? {
+              matriculados: lb.matriculados,
+              retirados: lb.retirados,
+              cancelados: lb.cancelados,
+              enFormacion: lb.enFormacion,
+              enProcesoCancelacion: lb.enProcesoCancelacion,
+              participando: lb.participando,
+              inicioLectiva: lb.inicioLectiva ? lb.inicioLectiva.toISOString().slice(0, 10) : null,
+              finLectiva: lb.finLectiva ? lb.finLectiva.toISOString().slice(0, 10) : null,
+              finFicha: lb.finFicha ? lb.finFicha.toISOString().slice(0, 10) : null,
+              estadoRevision: lb.estadoRevision,
+            }
+          : null,
+      };
+    });
+  }
+
+  /**
+   * Vincula una ficha existente al instructor autenticado con el rol elegido
+   * en el periodo abierto seleccionado (sin duplicar ni modificar datos de la ficha).
+   */
+  async vincularFichaExistente(user: AuthUser, dto: VincularFichaInstructorDto) {
+    const resultado = await this.prisma.$transaction(async (tx) => {
+      const [periodo, ficha, rol] = await Promise.all([
+        tx.periodoReporte.findUnique({ where: { id: dto.periodoId } }),
+        tx.ficha.findUnique({ where: { id: dto.fichaId } }),
+        tx.rol.findFirst({ where: { codigo: dto.rol, ambito: 'FICHA', activo: true } }),
+      ]);
+      if (!periodo) throw new NotFoundException('Periodo de reporte no encontrado.');
+      if (periodo.estado !== 'ABIERTO') {
+        throw new BadRequestException('El periodo de reporte está cerrado; no se pueden vincular fichas.');
+      }
+      if (!ficha) throw new NotFoundException('Ficha no encontrada.');
+      if (ficha.estado !== 'ACTIVA') {
+        throw new ConflictException(`La ficha ${ficha.numero} está inactiva. Solicita a Coordinación que la reactive.`);
+      }
+      if (!rol) throw new BadRequestException(`Rol de ficha inválido o inactivo: ${dto.rol}`);
+
+      const asignacionPrevia = await tx.asignacionFicha.findUnique({
+        where: {
+          usuarioId_fichaId_periodoId_rolId: {
+            usuarioId: user.id,
+            fichaId: ficha.id,
+            periodoId: periodo.id,
+            rolId: rol.id,
+          },
+        },
+      });
+      if (asignacionPrevia?.activa) {
+        throw new ConflictException(
+          `Ya tienes vinculada la ficha ${ficha.numero} con el rol ${rol.nombre} en el periodo ${periodo.codigo}.`,
+        );
+      }
+
+      if (dto.rol === 'VOCERO') {
+        const otroVocero = await tx.asignacionFicha.findFirst({
+          where: {
+            fichaId: ficha.id,
+            periodoId: periodo.id,
+            rol: { codigo: 'VOCERO' },
+            activa: true,
+            usuarioId: { not: user.id },
+          },
+          include: { usuario: { select: { nombreCompleto: true } } },
+        });
+        if (otroVocero) {
+          throw new ConflictException(
+            `La ficha ${ficha.numero} ya tiene vocero activo en el periodo (${otroVocero.usuario.nombreCompleto}).`,
+          );
+        }
+      }
+
+      const asignacion = asignacionPrevia
+        ? await tx.asignacionFicha.update({
+            where: { id: asignacionPrevia.id },
+            data: { activa: true, asignadaPorId: user.id },
+          })
+        : await tx.asignacionFicha.create({
+            data: {
+              usuarioId: user.id,
+              fichaId: ficha.id,
+              periodoId: periodo.id,
+              rolId: rol.id,
+              asignadaPorId: user.id,
+            },
+          });
+
+      return { ficha, periodo, rol, asignacion };
+    });
+
+    return {
+      fichaCreada: false,
+      lineaBaseCreada: false,
+      avisos: [],
       ficha: {
         id: resultado.ficha.id,
         numero: resultado.ficha.numero,

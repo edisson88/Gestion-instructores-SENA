@@ -10,26 +10,15 @@ import {
   Card,
   CardContent,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  MenuItem,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import FactCheckIcon from '@mui/icons-material/FactCheck';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import SaveIcon from '@mui/icons-material/Save';
 import SendIcon from '@mui/icons-material/Send';
 import { AppShell } from '@/components/AppShell';
-import {
-  EstadoInformeChip,
-  EstadoSoporteChip,
-  formatFechaHora,
-} from '@/components/StatusChips';
+import { EstadoInformeChip, formatFechaHora } from '@/components/StatusChips';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import {
@@ -55,17 +44,6 @@ function AnalisisTransversalContent() {
   const [dificultades, setDificultades] = useState('');
   const [recomendaciones, setRecomendaciones] = useState('');
 
-  // Soporte OneDrive
-  const [sopUrl, setSopUrl] = useState('');
-  const [sopDesc, setSopDesc] = useState('');
-  const [sopSaving, setSopSaving] = useState(false);
-
-  // Revisión soporte (Coordinación)
-  const [reviewOpen, setReviewOpen] = useState(false);
-  const [reviewEstado, setReviewEstado] = useState<'VERIFICADO' | 'DEVUELTO'>('VERIFICADO');
-  const [reviewObs, setReviewObs] = useState('');
-  const [reviewSaving, setReviewSaving] = useState(false);
-
   useEffect(() => {
     if (authLoading) return;
     if (!user) router.replace('/login');
@@ -77,8 +55,6 @@ function AnalisisTransversalContent() {
     setAnalisisGeneral(res.analisis?.analisisGeneral ?? '');
     setDificultades(res.analisis?.dificultades ?? '');
     setRecomendaciones(res.analisis?.recomendaciones ?? '');
-    setSopUrl(res.soporteVigente?.url ?? '');
-    setSopDesc(res.soporteVigente?.descripcion ?? '');
   };
 
   const cargar = useCallback(async () => {
@@ -129,43 +105,6 @@ function AnalisisTransversalContent() {
     }
   };
 
-  const guardarSoporte = async () => {
-    setError(null);
-    if (!sopUrl.trim().startsWith('https://')) {
-      setError('El vínculo de soporte en OneDrive debe iniciar con https://.');
-      return;
-    }
-    setSopSaving(true);
-    try {
-      const res = await api.registrarSoporteAnalisisTransversal(periodoId, {
-        url: sopUrl.trim(),
-        descripcion: sopDesc.trim() || null,
-      });
-      sincronizar(res);
-      setFeedback('Soporte OneDrive del análisis registrado en estado PENDIENTE de revisión.');
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No fue posible registrar el soporte.');
-    } finally {
-      setSopSaving(false);
-    }
-  };
-
-  const guardarRevision = async () => {
-    if (!detalle?.soporteVigente) return;
-    setError(null);
-    setReviewSaving(true);
-    try {
-      await api.revisarSoporte(detalle.soporteVigente.id, reviewEstado, reviewObs.trim() || undefined);
-      setReviewOpen(false);
-      setFeedback(`Soporte marcado como ${reviewEstado}.`);
-      await cargar();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No fue posible guardar la revisión.');
-    } finally {
-      setReviewSaving(false);
-    }
-  };
-
   if (authLoading || !user) return null;
 
   const esGestion = isGestionRole(user.rolSistema);
@@ -184,10 +123,7 @@ function AnalisisTransversalContent() {
             {esGestion ? 'Volver a Coordinación' : 'Volver a mis fichas'}
           </Button>
           {detalle && (
-            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-              <EstadoInformeChip estado={detalle.analisis ? detalle.analisis.estado : 'SIN_DILIGENCIAR'} />
-              <EstadoSoporteChip estado={detalle.soporteVigente?.estado ?? null} />
-            </Stack>
+            <EstadoInformeChip estado={detalle.analisis ? detalle.analisis.estado : 'SIN_DILIGENCIAR'} />
           )}
         </Stack>
 
@@ -271,117 +207,9 @@ function AnalisisTransversalContent() {
                 </Stack>
               </CardContent>
             </Card>
-
-            <Card>
-              <CardContent>
-                <Stack spacing={2}>
-                  <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
-                    <Typography variant="h6" color="secondary">
-                      Soporte OneDrive del análisis general (opcional)
-                    </Typography>
-                    <EstadoSoporteChip estado={detalle.soporteVigente?.estado ?? null} />
-                  </Stack>
-
-                  {detalle.soporteVigente?.estado === 'DEVUELTO' && detalle.soporteVigente.observacionRevision && (
-                    <Alert severity="warning">
-                      <strong>Soporte devuelto:</strong> {detalle.soporteVigente.observacionRevision}
-                    </Alert>
-                  )}
-
-                  {puedeEditar && (
-                    <Stack spacing={2}>
-                      <TextField
-                        label="URL del soporte en OneDrive (HTTPS)"
-                        value={sopUrl}
-                        onChange={(e) => setSopUrl(e.target.value)}
-                        placeholder="https://sena4-my.sharepoint.com/..."
-                        fullWidth
-                      />
-                      <TextField
-                        label="Descripción breve (opcional)"
-                        value={sopDesc}
-                        onChange={(e) => setSopDesc(e.target.value)}
-                        fullWidth
-                      />
-                      <Box>
-                        <Button variant="contained" size="small" onClick={guardarSoporte} disabled={sopSaving}>
-                          {sopSaving ? 'Guardando...' : detalle.soporteVigente ? 'Actualizar vínculo' : 'Registrar vínculo'}
-                        </Button>
-                      </Box>
-                    </Stack>
-                  )}
-
-                  {detalle.soporteVigente && (
-                    <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
-                      <Button
-                        component="a"
-                        href={detalle.soporteVigente.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variant="outlined"
-                        size="small"
-                        endIcon={<OpenInNewIcon />}
-                      >
-                        Abrir vínculo en OneDrive
-                      </Button>
-                      {esGestion && (
-                        <Button
-                          variant="contained"
-                          color="secondary"
-                          size="small"
-                          startIcon={<FactCheckIcon />}
-                          onClick={() => {
-                            setReviewEstado(
-                              detalle.soporteVigente?.estado === 'DEVUELTO' ? 'DEVUELTO' : 'VERIFICADO',
-                            );
-                            setReviewObs(detalle.soporteVigente?.observacionRevision ?? '');
-                            setReviewOpen(true);
-                          }}
-                        >
-                          Revisar soporte
-                        </Button>
-                      )}
-                    </Stack>
-                  )}
-                </Stack>
-              </CardContent>
-            </Card>
           </>
         )}
       </Stack>
-
-      <Dialog open={reviewOpen} onClose={() => setReviewOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Revisar soporte del análisis general</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            <TextField
-              select
-              label="Resultado de la revisión"
-              value={reviewEstado}
-              onChange={(e) => setReviewEstado(e.target.value as 'VERIFICADO' | 'DEVUELTO')}
-              fullWidth
-            >
-              <MenuItem value="VERIFICADO">VERIFICADO (soporte accesible y correcto)</MenuItem>
-              <MenuItem value="DEVUELTO">DEVUELTO (requiere corrección o permisos)</MenuItem>
-            </TextField>
-            <TextField
-              label={reviewEstado === 'DEVUELTO' ? 'Observación (obligatoria)' : 'Observación (opcional)'}
-              value={reviewObs}
-              onChange={(e) => setReviewObs(e.target.value)}
-              multiline
-              minRows={3}
-              required={reviewEstado === 'DEVUELTO'}
-              fullWidth
-            />
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setReviewOpen(false)}>Cancelar</Button>
-          <Button variant="contained" onClick={guardarRevision} disabled={reviewSaving}>
-            {reviewSaving ? 'Guardando...' : 'Guardar revisión'}
-          </Button>
-        </DialogActions>
-      </Dialog>
     </AppShell>
   );
 }

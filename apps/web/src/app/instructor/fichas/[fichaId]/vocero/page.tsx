@@ -34,14 +34,11 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DeleteIcon from '@mui/icons-material/Delete';
-import FactCheckIcon from '@mui/icons-material/FactCheck';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import SaveIcon from '@mui/icons-material/Save';
 import SendIcon from '@mui/icons-material/Send';
 import { AppShell } from '@/components/AppShell';
 import {
   EstadoInformeChip,
-  EstadoSoporteChip,
   formatFechaHora,
   RolAsignacionChip,
 } from '@/components/StatusChips';
@@ -51,35 +48,10 @@ import {
   isGestionRole,
   type EstadoInforme,
   type InformeVoceroDetalleResponse,
-  type SoporteResumen,
   type TipoDocumento,
-  type TipoSoporteVocero,
 } from '@/lib/types';
 
 const TIPOS_DOC: TipoDocumento[] = ['CC', 'TI', 'CE', 'PPT', 'PASAPORTE', 'OTRO'];
-
-const SOPORTES_VOCERO_META: { tipo: TipoSoporteVocero; titulo: string; ayuda: string }[] = [
-  {
-    tipo: 'REGISTRO_VOCERO',
-    titulo: 'Soporte general del registro del vocero',
-    ayuda: 'Archivo o carpeta consolidada en OneDrive institucional con el informe general.',
-  },
-  {
-    tipo: 'REPORTE_CANCELACION',
-    titulo: 'Soporte de reportados para cancelación',
-    ayuda: 'Actas, citaciones o evidencias de los aprendices reportados para cancelación.',
-  },
-  {
-    tipo: 'CONDICIONAMIENTO',
-    titulo: 'Soporte de condicionamientos sin levantar',
-    ayuda: 'Planes de mejoramiento o actas de condicionamiento vigentes.',
-  },
-  {
-    tipo: 'ANALISIS_VOCERO',
-    titulo: 'Soporte del análisis del vocero',
-    ayuda: 'Documento de análisis o seguimiento pedagógico (si aplica).',
-  },
-];
 
 function parseOptionalInt(value: string): { ok: true; value: number | null } | { ok: false } {
   const trimmed = value.trim();
@@ -130,18 +102,6 @@ function InformeVoceroContent() {
   const [condFecha, setCondFecha] = useState('');
   const [condObs, setCondObs] = useState('');
   const [condSaving, setCondSaving] = useState(false);
-
-  // Diálogo registrar soporte OneDrive
-  const [sopTipo, setSopTipo] = useState<TipoSoporteVocero | null>(null);
-  const [sopUrl, setSopUrl] = useState('');
-  const [sopDesc, setSopDesc] = useState('');
-  const [sopSaving, setSopSaving] = useState(false);
-
-  // Diálogo revisión soporte (para Coordinación/Admin)
-  const [reviewSoporte, setReviewSoporte] = useState<SoporteResumen | null>(null);
-  const [reviewEstado, setReviewEstado] = useState<'VERIFICADO' | 'DEVUELTO'>('VERIFICADO');
-  const [reviewObs, setReviewObs] = useState('');
-  const [reviewSaving, setReviewSaving] = useState(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -315,53 +275,6 @@ function InformeVoceroContent() {
     }
   };
 
-  const abrirSoporteDialog = (tipo: TipoSoporteVocero) => {
-    const actual = detalle?.soportesVigentes.find((s) => s.tipoSoporte === tipo);
-    setSopTipo(tipo);
-    setSopUrl(actual?.url ?? '');
-    setSopDesc(actual?.descripcion ?? '');
-  };
-
-  const guardarSoporte = async () => {
-    if (!sopTipo) return;
-    setError(null);
-    if (!sopUrl.trim().startsWith('https://')) {
-      setError('El vínculo de soporte en OneDrive debe comenzar con https://.');
-      return;
-    }
-    setSopSaving(true);
-    try {
-      const res = await api.registrarSoporteVocero(fichaId, periodoId, {
-        tipoSoporte: sopTipo,
-        url: sopUrl.trim(),
-        descripcion: sopDesc.trim() || null,
-      });
-      sincronizarFormulario(res);
-      setSopTipo(null);
-      setFeedback('Vínculo de soporte OneDrive registrado en estado PENDIENTE de revisión.');
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No fue posible registrar el vínculo de soporte.');
-    } finally {
-      setSopSaving(false);
-    }
-  };
-
-  const guardarRevisionSoporte = async () => {
-    if (!reviewSoporte) return;
-    setError(null);
-    setReviewSaving(true);
-    try {
-      await api.revisarSoporte(reviewSoporte.id, reviewEstado, reviewObs.trim() || undefined);
-      setReviewSoporte(null);
-      setFeedback(`Soporte marcado como ${reviewEstado}.`);
-      await cargar();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No fue posible guardar la revisión del soporte.');
-    } finally {
-      setReviewSaving(false);
-    }
-  };
-
   if (authLoading || !user) return null;
 
   const esGestion = isGestionRole(user.rolSistema);
@@ -431,7 +344,7 @@ function InformeVoceroContent() {
             {!puedeEditar && (
               <Alert severity="info">
                 {esGestion
-                  ? 'Vista de consulta para Coordinación. Puedes revisar y validar los soportes OneDrive desde la sección inferior.'
+                  ? 'Vista de consulta para Coordinación.'
                   : detalle.periodo.estado !== 'ABIERTO'
                     ? 'El periodo de reporte está cerrado; el informe se muestra en modo solo lectura.'
                     : 'Solo el instructor asignado con rol Vocero en esta ficha puede editar este informe.'}
@@ -712,86 +625,6 @@ function InformeVoceroContent() {
                 </Stack>
               </CardContent>
             </Card>
-
-            {/* 4. Soportes OneDrive */}
-            <Card>
-              <CardContent>
-                <Stack spacing={2}>
-                  <Box>
-                    <Typography variant="h6" color="secondary">
-                      4. Vínculos de soporte en OneDrive institucional
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Solo se guardan URLs HTTPS. Comparte los archivos en modo lectura con Coordinación Académica antes de pegar el enlace.
-                    </Typography>
-                  </Box>
-
-                  <Grid container spacing={2}>
-                    {SOPORTES_VOCERO_META.map((meta) => {
-                      const vigente = detalle.soportesVigentes.find((s) => s.tipoSoporte === meta.tipo) ?? null;
-                      return (
-                        <Grid key={meta.tipo} size={{ xs: 12, md: 6 }}>
-                          <Paper variant="outlined" sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 1 }}>
-                            <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                              <Typography variant="subtitle2" color="secondary">
-                                {meta.titulo}
-                              </Typography>
-                              <EstadoSoporteChip estado={vigente?.estado ?? null} />
-                            </Stack>
-                            <Typography variant="caption" color="text.secondary">
-                              {meta.ayuda}
-                            </Typography>
-                            {vigente?.descripcion && (
-                              <Typography variant="body2">{vigente.descripcion}</Typography>
-                            )}
-                            {vigente?.estado === 'DEVUELTO' && vigente.observacionRevision && (
-                              <Alert severity="warning" sx={{ py: 0.25 }}>
-                                <strong>Devuelto:</strong> {vigente.observacionRevision}
-                              </Alert>
-                            )}
-                            <Stack direction="row" spacing={1} sx={{ mt: 'auto', pt: 1, flexWrap: 'wrap', gap: 1 }}>
-                              {vigente && (
-                                <Button
-                                  component="a"
-                                  href={vigente.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  size="small"
-                                  variant="outlined"
-                                  endIcon={<OpenInNewIcon />}
-                                >
-                                  Abrir vínculo
-                                </Button>
-                              )}
-                              {puedeEditar && (
-                                <Button size="small" variant="contained" onClick={() => abrirSoporteDialog(meta.tipo)}>
-                                  {vigente ? 'Reemplazar vínculo' : 'Registrar vínculo'}
-                                </Button>
-                              )}
-                              {esGestion && vigente && (
-                                <Button
-                                  size="small"
-                                  variant="contained"
-                                  color="secondary"
-                                  startIcon={<FactCheckIcon />}
-                                  onClick={() => {
-                                    setReviewSoporte(vigente);
-                                    setReviewEstado(vigente.estado === 'DEVUELTO' ? 'DEVUELTO' : 'VERIFICADO');
-                                    setReviewObs(vigente.observacionRevision ?? '');
-                                  }}
-                                >
-                                  Revisar
-                                </Button>
-                              )}
-                            </Stack>
-                          </Paper>
-                        </Grid>
-                      );
-                    })}
-                  </Grid>
-                </Stack>
-              </CardContent>
-            </Card>
           </>
         )}
       </Stack>
@@ -934,87 +767,6 @@ function InformeVoceroContent() {
           <Button onClick={() => setCondOpen(false)}>Cancelar</Button>
           <Button variant="contained" onClick={guardarCondicionamiento} disabled={condSaving}>
             {condSaving ? 'Guardando...' : 'Agregar'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Diálogo registrar soporte OneDrive */}
-      <Dialog open={Boolean(sopTipo)} onClose={() => setSopTipo(null)} fullWidth maxWidth="sm">
-        <DialogTitle>
-          {SOPORTES_VOCERO_META.find((m) => m.tipo === sopTipo)?.titulo ?? 'Registrar soporte OneDrive'}
-        </DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            <Alert severity="info">
-              Pega el enlace compartido en lectura desde tu OneDrive institucional (debe iniciar con <strong>https://</strong>).
-            </Alert>
-            <TextField
-              label="URL del soporte en OneDrive (HTTPS)"
-              value={sopUrl}
-              onChange={(e) => setSopUrl(e.target.value)}
-              placeholder="https://sena4-my.sharepoint.com/..."
-              required
-              fullWidth
-            />
-            <TextField
-              label="Descripción breve (opcional)"
-              value={sopDesc}
-              onChange={(e) => setSopDesc(e.target.value)}
-              fullWidth
-            />
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setSopTipo(null)}>Cancelar</Button>
-          <Button variant="contained" onClick={guardarSoporte} disabled={sopSaving}>
-            {sopSaving ? 'Guardando...' : 'Guardar vínculo'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Diálogo revisión de soporte (Coordinación / Admin) */}
-      <Dialog open={Boolean(reviewSoporte)} onClose={() => setReviewSoporte(null)} fullWidth maxWidth="sm">
-        <DialogTitle>Revisar soporte del vocero</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            {reviewSoporte && (
-              <Button
-                component="a"
-                href={reviewSoporte.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="outlined"
-                endIcon={<OpenInNewIcon />}
-                sx={{ alignSelf: 'flex-start' }}
-              >
-                Abrir vínculo en OneDrive
-              </Button>
-            )}
-            <TextField
-              select
-              label="Resultado de la revisión"
-              value={reviewEstado}
-              onChange={(e) => setReviewEstado(e.target.value as 'VERIFICADO' | 'DEVUELTO')}
-              fullWidth
-            >
-              <MenuItem value="VERIFICADO">VERIFICADO (soporte accesible y correcto)</MenuItem>
-              <MenuItem value="DEVUELTO">DEVUELTO (requiere corrección o permisos)</MenuItem>
-            </TextField>
-            <TextField
-              label={reviewEstado === 'DEVUELTO' ? 'Observación (obligatoria)' : 'Observación (opcional)'}
-              value={reviewObs}
-              onChange={(e) => setReviewObs(e.target.value)}
-              multiline
-              minRows={3}
-              required={reviewEstado === 'DEVUELTO'}
-              fullWidth
-            />
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setReviewSoporte(null)}>Cancelar</Button>
-          <Button variant="contained" onClick={guardarRevisionSoporte} disabled={reviewSaving}>
-            {reviewSaving ? 'Guardando...' : 'Guardar revisión'}
           </Button>
         </DialogActions>
       </Dialog>

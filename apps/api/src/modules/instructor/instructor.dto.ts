@@ -143,3 +143,19 @@ export class RegistrarFichaInstructorDto {
   @Type(() => LineaBaseRegistroFichaDto)
   lineaBase?: LineaBaseRegistroFichaDto | null;
 }
+
+
+/** Vinculación directa de una ficha existente al instructor autenticado. */
+export class VincularFichaInstructorDto {
+  @ApiProperty({ description: 'Periodo de reporte (debe estar ABIERTO).' })
+  @IsUUID('all', { message: 'Periodo inválido.' })
+  periodoId!: string;
+
+  @ApiProperty({ description: 'ID de la ficha existente a vincular.' })
+  @IsUUID('all', { message: 'Ficha inválida.' })
+  fichaId!: string;
+
+  @ApiProperty({ enum: ROLES_FICHA, description: 'Rol del instructor en la ficha.' })
+  @IsIn(ROLES_FICHA, { message: 'Rol de ficha inválido.' })
+  rol!: CodigoRolFicha;
+}

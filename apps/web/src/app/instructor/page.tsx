@@ -231,7 +231,6 @@ export default function InstructorHomePage() {
                       Análisis general del periodo ({data.periodo.codigo})
                     </Typography>
                     <EstadoInformeChip estado={data.analisisTransversalResumen.estado} />
-                    <EstadoSoporteChip estado={data.analisisTransversalResumen.estadoSoporte} />
                   </Stack>
                   <Typography variant="body2" color="text.secondary">
                     Consolida tu análisis general, dificultades y recomendaciones de todas las fichas que atiendes como Transversal, Complementario o Etapa Productiva.
@@ -267,7 +266,12 @@ export default function InstructorHomePage() {
           </Alert>
         ) : (
           <Grid container spacing={2.5}>
-            {data.fichas.map((item) => (
+            {data.fichas.map((item) => {
+              const esVocero = item.roles.includes('VOCERO');
+              const esTransversal = item.roles.some(
+                (r) => r === 'TRANSVERSAL' || r === 'COMPLEMENTARIO' || r === 'ETAPA_PRODUCTIVA',
+              );
+              return (
               <Grid key={item.ficha.id} size={{ xs: 12, md: 6 }}>
                 <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                   <CardContent sx={{ flex: 1 }}>
@@ -311,7 +315,7 @@ export default function InstructorHomePage() {
                             sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1, flexWrap: 'wrap' }}
                           >
                             <Typography variant="caption" color="secondary" sx={{ fontWeight: 700 }}>
-                              Estadísticas iniciales de la ficha (línea base)
+                              Estadísticas de la ficha (línea base)
                             </Typography>
                             <Chip
                               size="small"
@@ -373,60 +377,67 @@ export default function InstructorHomePage() {
                         </Box>
                       )}
 
-                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                        <Typography variant="caption" color="text.secondary">
-                          Juicios SOFIA Plus:
-                        </Typography>
-                        <EstadoInformeChip estado={item.estadoJuicios} />
-                        <EstadoSoporteChip estado={item.soporteVigente?.estado ?? null} />
-                      </Stack>
+                      {esVocero && (
+                        <>
+                          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                            <Typography variant="caption" color="text.secondary">
+                              Juicios SOFIA Plus:
+                            </Typography>
+                            <EstadoInformeChip estado={item.estadoJuicios} />
+                            <EstadoSoporteChip estado={item.soporteVigente?.estado ?? null} />
+                          </Stack>
 
-                      <Grid container spacing={1}>
-                        <Grid size={4}>
-                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                            Juicios a la fecha
-                          </Typography>
-                          <ConteoTexto valor={item.juicioResumen?.cantidadEvaluados} />
-                        </Grid>
-                        <Grid size={4}>
-                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                            Juicios completos
-                          </Typography>
-                          <ConteoTexto valor={item.juicioResumen?.cantidadJuiciosCompletos} />
-                        </Grid>
-                        <Grid size={4}>
-                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                            Juicios pendientes
-                          </Typography>
-                          <ConteoTexto valor={item.juicioResumen?.cantidadJuiciosPendientes} />
-                        </Grid>
-                      </Grid>
+                          <Grid container spacing={1}>
+                            <Grid size={4}>
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                Juicios a la fecha
+                              </Typography>
+                              <ConteoTexto valor={item.juicioResumen?.cantidadEvaluados} />
+                            </Grid>
+                            <Grid size={4}>
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                Juicios completos
+                              </Typography>
+                              <ConteoTexto valor={item.juicioResumen?.cantidadJuiciosCompletos} />
+                            </Grid>
+                            <Grid size={4}>
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                Juicios pendientes
+                              </Typography>
+                              <ConteoTexto valor={item.juicioResumen?.cantidadJuiciosPendientes} />
+                            </Grid>
+                          </Grid>
 
-                      <Typography variant="caption" color="text.secondary">
-                        Última actualización: {formatFechaHora(item.ultimaActualizacion)}
-                      </Typography>
-
-                      <Divider />
-
-                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                        <Typography variant="caption" color="text.secondary">
-                          Informe del vocero:
-                        </Typography>
-                        <EstadoInformeChip
-                          estado={item.informeVoceroResumen ? item.informeVoceroResumen.estado : 'SIN_DILIGENCIAR'}
-                        />
-                        {item.informeVoceroResumen && (
                           <Typography variant="caption" color="text.secondary">
-                            Canc.: {item.informeVoceroResumen.totalCancelaciones} · Cond.:{' '}
-                            {item.informeVoceroResumen.totalCondicionamientos} · Soportes:{' '}
-                            {item.informeVoceroResumen.totalSoportesVigentes}
+                            Última actualización: {formatFechaHora(item.ultimaActualizacion)}
                           </Typography>
-                        )}
-                      </Stack>
 
-                      {item.roles.some(
-                        (r) => r === 'TRANSVERSAL' || r === 'COMPLEMENTARIO' || r === 'ETAPA_PRODUCTIVA',
-                      ) && (
+                          <Divider />
+
+                          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                            <Typography variant="caption" color="text.secondary">
+                              Informe del vocero:
+                            </Typography>
+                            <EstadoInformeChip
+                              estado={item.informeVoceroResumen ? item.informeVoceroResumen.estado : 'SIN_DILIGENCIAR'}
+                            />
+                            {item.informeVoceroResumen && (
+                              <Typography variant="caption" color="text.secondary">
+                                Canc.: {item.informeVoceroResumen.totalCancelaciones} · Cond.:{' '}
+                                {item.informeVoceroResumen.totalCondicionamientos}
+                              </Typography>
+                            )}
+                          </Stack>
+
+                          {item.soporteVigente?.estado === 'DEVUELTO' && item.soporteVigente.observacionRevision && (
+                            <Alert severity="warning" sx={{ py: 0.5 }}>
+                              <strong>Soporte devuelto:</strong> {item.soporteVigente.observacionRevision}
+                            </Alert>
+                          )}
+                        </>
+                      )}
+
+                      {esTransversal && (
                         <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                           <Typography variant="caption" color="text.secondary">
                             Informe transversal:
@@ -440,45 +451,40 @@ export default function InstructorHomePage() {
                           />
                           {item.informeTransversalResumen && (
                             <Typography variant="caption" color="text.secondary">
-                              Pend. evidencia: {item.informeTransversalResumen.totalAprendicesPendientes} · Soportes:{' '}
-                              {item.informeTransversalResumen.totalSoportesVigentes}
+                              Pend. evidencia: {item.informeTransversalResumen.totalAprendicesPendientes}
                             </Typography>
                           )}
                         </Stack>
-                      )}
-
-                      {item.soporteVigente?.estado === 'DEVUELTO' && item.soporteVigente.observacionRevision && (
-                        <Alert severity="warning" sx={{ py: 0.5 }}>
-                          <strong>Soporte devuelto:</strong> {item.soporteVigente.observacionRevision}
-                        </Alert>
                       )}
                     </Stack>
                   </CardContent>
 
                   <CardActions sx={{ px: 2, pb: 2, pt: 0, justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
                     <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
-                      <Button
-                        component={Link}
-                        href={`/instructor/fichas/${item.ficha.id}?periodoId=${data.periodo!.id}`}
-                        variant="contained"
-                        size="small"
-                        startIcon={<EditNoteIcon />}
-                      >
-                        Juicios SOFIA Plus
-                      </Button>
-                      <Button
-                        component={Link}
-                        href={`/instructor/fichas/${item.ficha.id}/vocero?periodoId=${data.periodo!.id}`}
-                        variant={item.roles.includes('VOCERO') ? 'contained' : 'outlined'}
-                        color="secondary"
-                        size="small"
-                        startIcon={<AssignmentIcon />}
-                      >
-                        Informe del vocero
-                      </Button>
-                      {item.roles.some(
-                        (r) => r === 'TRANSVERSAL' || r === 'COMPLEMENTARIO' || r === 'ETAPA_PRODUCTIVA',
-                      ) && (
+                      {esVocero && (
+                        <>
+                          <Button
+                            component={Link}
+                            href={`/instructor/fichas/${item.ficha.id}?periodoId=${data.periodo!.id}`}
+                            variant="contained"
+                            size="small"
+                            startIcon={<EditNoteIcon />}
+                          >
+                            Juicios SOFIA Plus
+                          </Button>
+                          <Button
+                            component={Link}
+                            href={`/instructor/fichas/${item.ficha.id}/vocero?periodoId=${data.periodo!.id}`}
+                            variant="contained"
+                            color="secondary"
+                            size="small"
+                            startIcon={<AssignmentIcon />}
+                          >
+                            Informe del vocero
+                          </Button>
+                        </>
+                      )}
+                      {esTransversal && (
                         <Button
                           component={Link}
                           href={`/instructor/fichas/${item.ficha.id}/transversal?periodoId=${data.periodo!.id}`}
@@ -490,18 +496,20 @@ export default function InstructorHomePage() {
                           Informe transversal
                         </Button>
                       )}
-                      <Button
-                        variant="outlined"
-                        color="secondary"
-                        size="small"
-                        startIcon={<EditIcon />}
-                        disabled={data.periodo!.estado !== 'ABIERTO'}
-                        onClick={() => abrirEditarEstadisticas(item)}
-                      >
-                        Editar estadísticas
-                      </Button>
+                      {esVocero && (
+                        <Button
+                          variant="outlined"
+                          color="secondary"
+                          size="small"
+                          startIcon={<EditIcon />}
+                          disabled={data.periodo!.estado !== 'ABIERTO'}
+                          onClick={() => abrirEditarEstadisticas(item)}
+                        >
+                          Editar estadísticas
+                        </Button>
+                      )}
                     </Stack>
-                    {item.soporteVigente && (
+                    {esVocero && item.soporteVigente && (
                       <Button
                         component="a"
                         href={item.soporteVigente.url}
@@ -516,7 +524,8 @@ export default function InstructorHomePage() {
                   </CardActions>
                 </Card>
               </Grid>
-            ))}
+              );
+            })}
           </Grid>
         )}
       </Stack>

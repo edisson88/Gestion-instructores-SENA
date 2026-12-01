@@ -5,6 +5,7 @@ import type {
   ConfirmacionImportacionFichasResponse,
   CoordinacionDashboardResponse,
   FichaAdminItem,
+  FichaDisponibleInstructorItem,
   HistorialEstadisticaFichaResponse,
   InformeTransversalDetalleResponse,
   InformeVoceroDetalleResponse,
@@ -125,6 +126,15 @@ export const api = {
   ) =>
     request(`/instructor/fichas/${fichaId}/periodos/${periodoId}/linea-base`, {
       method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+
+  listarFichasDisponiblesInstructor: () =>
+    request<FichaDisponibleInstructorItem[]>('/instructor/fichas-disponibles'),
+
+  vincularFichaInstructor: (body: { periodoId: string; fichaId: string; rol: RolAsignacion }) =>
+    request<RegistrarFichaInstructorResponse>('/instructor/fichas/vincular', {
+      method: 'POST',
       body: JSON.stringify(body),
     }),
 
