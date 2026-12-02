@@ -272,6 +272,19 @@ export const api = {
       { method: 'PUT', body: JSON.stringify(body) },
     ),
 
+  eliminarInformeTransversal: (
+    fichaId: string,
+    periodoId: string,
+    informeId: string,
+    instructorId?: string,
+  ) =>
+    request<InformeTransversalDetalleResponse>(
+      `/fichas/${fichaId}/periodos/${periodoId}/informe-transversal/${informeId}${
+        instructorId ? `?instructorId=${encodeURIComponent(instructorId)}` : ''
+      }`,
+      { method: 'DELETE' },
+    ),
+
   agregarAprendizPendienteTransversal: (
     fichaId: string,
     periodoId: string,

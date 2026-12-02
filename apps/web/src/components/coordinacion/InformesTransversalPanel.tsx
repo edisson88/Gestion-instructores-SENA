@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Alert,
+  Box,
   Button,
   Card,
   CardContent,
@@ -44,18 +45,52 @@ export function InformesTransversalPanel({ dashboard }: Props) {
   const informes = dashboard?.informesTransversal ?? [];
   const analisis = dashboard?.analisisTransversal ?? [];
 
-  const informesFiltrados = useMemo(() => {
+  const fichasAgrupadas = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        ficha: (typeof informes)[number]['ficha'];
+        registros: typeof informes;
+        ultimaActualizacion: string | null;
+      }
+    >();
+
+    for (const row of informes) {
+      const actual = map.get(row.ficha.id);
+      if (actual) {
+        actual.registros.push(row);
+        if (
+          row.updatedAt &&
+          (!actual.ultimaActualizacion || row.updatedAt > actual.ultimaActualizacion)
+        ) {
+          actual.ultimaActualizacion = row.updatedAt;
+        }
+      } else {
+        map.set(row.ficha.id, {
+          ficha: row.ficha,
+          registros: [row],
+          ultimaActualizacion: row.updatedAt ?? null,
+        });
+      }
+    }
+
+    return Array.from(map.values());
+  }, [informes]);
+
+  const fichasFiltradas = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return informes.filter((row) => {
-      if (filtroEstado !== 'TODOS' && row.estado !== filtroEstado) return false;
+    return fichasAgrupadas.filter((grupo) => {
+      if (filtroEstado !== 'TODOS' && !grupo.registros.some((r) => r.estado === filtroEstado)) {
+        return false;
+      }
       if (!q) return true;
       return (
-        row.ficha.numero.toLowerCase().includes(q) ||
-        row.ficha.programaFormacion.toLowerCase().includes(q) ||
-        row.instructor.nombreCompleto.toLowerCase().includes(q)
+        grupo.ficha.numero.toLowerCase().includes(q) ||
+        grupo.ficha.programaFormacion.toLowerCase().includes(q) ||
+        grupo.registros.some((r) => r.instructor.nombreCompleto.toLowerCase().includes(q))
       );
     });
-  }, [informes, busqueda, filtroEstado]);
+  }, [fichasAgrupadas, busqueda, filtroEstado]);
 
   if (!periodo || !mt) {
     return <Alert severity="info">No hay periodos de reporte creados aún.</Alert>;
@@ -135,14 +170,14 @@ export function InformesTransversalPanel({ dashboard }: Props) {
               onChange={(e) => setFiltroEstado(e.target.value as FiltroEstado)}
               sx={{ minWidth: 200 }}
             >
-              <MenuItem value="TODOS">Todos ({informes.length})</MenuItem>
-              <MenuItem value="ENVIADO">Enviados ({mt.enviados})</MenuItem>
-              <MenuItem value="BORRADOR">En borrador ({mt.borrador})</MenuItem>
-              <MenuItem value="SIN_DILIGENCIAR">Sin diligenciar ({mt.sinDiligenciar})</MenuItem>
+              <MenuItem value="TODOS">Todas las fichas ({fichasAgrupadas.length})</MenuItem>
+              <MenuItem value="ENVIADO">Con enviados</MenuItem>
+              <MenuItem value="BORRADOR">Con borrador</MenuItem>
+              <MenuItem value="SIN_DILIGENCIAR">Con pendientes</MenuItem>
             </TextField>
           </Stack>
           <Typography variant="caption" color="text.secondary">
-            Mostrando {informesFiltrados.length} de {informes.length} asignaciones
+            Mostrando {fichasFiltradas.length} de {fichasAgrupadas.length} fichas ({informes.length} asignaciones)
           </Typography>
         </Stack>
 
@@ -150,70 +185,91 @@ export function InformesTransversalPanel({ dashboard }: Props) {
           <Table size="small">
             <TableHead>
               <TableRow sx={{ bgcolor: 'grey.100' }}>
-                <TableCell sx={{ width: '24%' }}><strong>Ficha / Programa</strong></TableCell>
-                <TableCell sx={{ width: '18%' }}><strong>Instructor</strong></TableCell>
-                <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Rol</strong></TableCell>
-                <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Estado</strong></TableCell>
-                <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Pend. evid.</strong></TableCell>
-                <TableCell sx={{ whiteSpace: 'nowrap' }}><strong>Actualización</strong></TableCell>
-                <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}><strong>Detalle</strong></TableCell>
+                <TableCell sx={{ width: '22%' }}><strong>Ficha / Programa</strong></TableCell>
+                <TableCell><strong>Instructores asignados, rol y estado</strong></TableCell>
+                <TableCell sx={{ width: '16%', whiteSpace: 'nowrap' }}><strong>Actualización</strong></TableCell>
+                <TableCell align="right" sx={{ width: '12%', whiteSpace: 'nowrap' }}><strong>Detalle</strong></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {informesFiltrados.length === 0 ? (
+              {fichasFiltradas.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} align="center" sx={{ py: 4 }}>
+                  <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
                     <Typography variant="body2" color="text.secondary">
-                      {informes.length === 0
+                      {fichasAgrupadas.length === 0
                         ? 'No hay asignaciones de Transversal, Complementario ni Etapa Productiva en este periodo.'
-                        : 'No hay registros que coincidan con el filtro.'}
+                        : 'No hay fichas que coincidan con el filtro.'}
                     </Typography>
                   </TableCell>
                 </TableRow>
               ) : (
-                informesFiltrados.map((row) => (
-                    <TableRow key={`${row.ficha.id}-${row.instructor.id}`} hover>
-                      <TableCell>
-                        <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                          {row.ficha.numero}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                          {row.ficha.programaFormacion}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="body2">{row.instructor.nombreCompleto}</Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
-                          {row.roles.map((r) => (
-                            <RolAsignacionChip key={r} rol={r} />
-                          ))}
-                        </Stack>
-                      </TableCell>
-                      <TableCell>
-                        <EstadoInformeChip estado={row.estado} />
-                      </TableCell>
-                      <TableCell align="right">
-                        <Typography variant="body2" sx={{ fontWeight: row.totalAprendicesPendientes ? 700 : 400 }}>
-                          {row.estado === 'SIN_DILIGENCIAR' ? '—' : row.totalAprendicesPendientes}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="caption">{formatFechaHora(row.updatedAt)}</Typography>
-                      </TableCell>
-                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                        <Button
-                          component={Link}
-                          href={`/instructor/fichas/${row.ficha.id}/transversal?periodoId=${periodo.id}&instructorId=${row.instructor.id}`}
-                          size="small"
-                          variant="outlined"
-                          startIcon={<VisibilityIcon />}
-                        >
-                          Ver detalle
-                        </Button>
-                      </TableCell>
-                    </TableRow>
+                fichasFiltradas.map((grupo) => (
+                  <TableRow key={grupo.ficha.id} hover>
+                    <TableCell sx={{ verticalAlign: 'middle', py: 1.25 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                        {grupo.ficha.numero}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                        {grupo.ficha.programaFormacion}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 1 }}>
+                      <Stack
+                        divider={<Divider flexItem sx={{ borderStyle: 'dashed', opacity: 0.6 }} />}
+                        spacing={0.75}
+                      >
+                        {grupo.registros.map((reg) => (
+                          <Box
+                            key={reg.instructor.id}
+                            sx={{
+                              display: 'grid',
+                              gridTemplateColumns: { xs: '1fr', md: 'minmax(220px, 1fr) 155px 125px' },
+                              alignItems: 'center',
+                              gap: { xs: 0.5, md: 1.5 },
+                              py: 0.25,
+                            }}
+                          >
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontWeight: 500,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: { md: 'nowrap' },
+                              }}
+                              title={reg.instructor.nombreCompleto}
+                            >
+                              {reg.instructor.nombreCompleto}
+                            </Typography>
+                            <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
+                              {reg.roles.map((r) => (
+                                <RolAsignacionChip key={r} rol={r} />
+                              ))}
+                            </Stack>
+                            <Box sx={{ display: 'flex', justifyContent: { xs: 'flex-start', md: 'flex-start' } }}>
+                              <EstadoInformeChip estado={reg.estado} />
+                            </Box>
+                          </Box>
+                        ))}
+                      </Stack>
+                    </TableCell>
+                    <TableCell sx={{ verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                      <Typography variant="caption" color={grupo.ultimaActualizacion ? 'text.primary' : 'text.secondary'}>
+                        {formatFechaHora(grupo.ultimaActualizacion)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="right" sx={{ verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                      <Button
+                        component={Link}
+                        href={`/instructor/fichas/${grupo.ficha.id}/transversal?periodoId=${periodo.id}`}
+                        size="small"
+                        variant="outlined"
+                        startIcon={<VisibilityIcon />}
+                      >
+                        Ver detalle
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ))
               )}
             </TableBody>

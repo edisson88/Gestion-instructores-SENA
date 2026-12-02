@@ -83,6 +83,57 @@ export class InformeTransversalService {
       ? await this.access.rolesEnFicha(targetInstructorId, fichaId, periodoId)
       : [];
 
+    // Informes registrados por OTROS instructores transversales/complementarios/etapa productiva
+    // en la misma ficha y periodo (solo lectura para consulta colaborativa).
+    const otrosInformesDb = await this.prisma.informeTransversal.findMany({
+      where: {
+        fichaId,
+        periodoId,
+        ...(targetInstructorId ? { instructorId: { not: targetInstructorId } } : {}),
+      },
+      include: {
+        instructor: { select: { id: true, nombreCompleto: true, email: true } },
+        aprendicesPendientes: { orderBy: [{ createdAt: 'asc' }, { nombreAprendiz: 'asc' }] },
+      },
+      orderBy: { updatedAt: 'desc' },
+    });
+
+    const otrosIds = otrosInformesDb.map((i) => i.instructorId);
+    const otrasAsignaciones = otrosIds.length
+      ? await this.prisma.asignacionFicha.findMany({
+          where: { fichaId, periodoId, activa: true, usuarioId: { in: otrosIds } },
+          include: { rol: { select: { codigo: true } } },
+        })
+      : [];
+    const rolesPorOtro = new Map<string, string[]>();
+    for (const a of otrasAsignaciones) {
+      const list = rolesPorOtro.get(a.usuarioId) ?? [];
+      if (!list.includes(a.rol.codigo)) list.push(a.rol.codigo);
+      rolesPorOtro.set(a.usuarioId, list);
+    }
+
+    const otrosInformes = otrosInformesDb.map((inf) => ({
+      id: inf.id,
+      instructor: inf.instructor,
+      roles: rolesPorOtro.get(inf.instructorId) ?? [],
+      cantidadAprendices: inf.cantidadAprendices,
+      competencias: inf.competencias,
+      observaciones: inf.observaciones,
+      estado: inf.estado,
+      enviadoEn: inf.enviadoEn,
+      createdAt: inf.createdAt,
+      updatedAt: inf.updatedAt,
+      aprendicesPendientes: inf.aprendicesPendientes.map((a) => ({
+        id: a.id,
+        tipoDocumentoAprendiz: a.tipoDocumentoAprendiz,
+        numeroDocumentoAprendiz: a.numeroDocumentoAprendiz,
+        nombreAprendiz: a.nombreAprendiz,
+        evidenciasPendientes: a.evidenciasPendientes,
+        observaciones: a.observaciones,
+        createdAt: a.createdAt,
+      })),
+    }));
+
     const puedeEditar =
       user.rolSistema === 'INSTRUCTOR' &&
       misRoles.some((r) => (ROLES_INFORME_TRANSVERSAL as readonly string[]).includes(r)) &&
@@ -131,6 +182,7 @@ export class InformeTransversalService {
       })),
       soportesVigentes: (informe?.soportes ?? []).filter((s) => s.vigente),
       historialSoportes: informe?.soportes ?? [],
+      otrosInformes,
     };
   }
 
@@ -188,6 +240,35 @@ export class InformeTransversalService {
     });
 
     return this.obtenerPorFicha(user, fichaId, periodoId);
+  }
+
+  async eliminarPorFicha(
+    user: AuthUser,
+    fichaId: string,
+    periodoId: string,
+    informeId: string,
+    instructorIdQuery?: string,
+  ) {
+    await this.access.ensureFichaYPeriodo(fichaId, periodoId);
+
+    const informe = await this.prisma.informeTransversal.findUnique({
+      where: { id: informeId },
+      select: { id: true, fichaId: true, periodoId: true, instructorId: true },
+    });
+
+    if (!informe || informe.fichaId !== fichaId || informe.periodoId !== periodoId) {
+      throw new NotFoundException('Informe transversal no encontrado.');
+    }
+
+    if (!isGestionRole(user.rolSistema)) {
+      if (informe.instructorId !== user.id) {
+        throw new ForbiddenException('Solo puede eliminar su propio registro transversal.');
+      }
+      await this.assertPuedeEditarFicha(user, fichaId, periodoId);
+    }
+
+    await this.prisma.informeTransversal.delete({ where: { id: informeId } });
+    return this.obtenerPorFicha(user, fichaId, periodoId, instructorIdQuery);
   }
 
   async agregarAprendizPendiente(

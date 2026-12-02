@@ -49,6 +49,19 @@ export class InformeTransversalController {
     return this.svc.guardarPorFicha(user, fichaId, periodoId, dto);
   }
 
+  @Delete('fichas/:fichaId/periodos/:periodoId/informe-transversal/:informeId')
+  @ApiQuery({ name: 'instructorId', required: false, description: 'Opcional para conservar el contexto de consulta de Coordinación' })
+  @ApiOperation({ summary: 'Elimina un registro de Informe Transversal (Coordinación/Admin o el propio instructor)' })
+  eliminarPorFicha(
+    @CurrentUser() user: AuthUser,
+    @Param('fichaId', ParseUUIDPipe) fichaId: string,
+    @Param('periodoId', ParseUUIDPipe) periodoId: string,
+    @Param('informeId', ParseUUIDPipe) informeId: string,
+    @Query('instructorId', new ParseUUIDPipe({ optional: true })) instructorId?: string,
+  ) {
+    return this.svc.eliminarPorFicha(user, fichaId, periodoId, informeId, instructorId);
+  }
+
   @Post('fichas/:fichaId/periodos/:periodoId/informe-transversal/aprendices-pendientes')
   @ApiOperation({ summary: 'Agrega o actualiza un aprendiz pendiente de evidencia' })
   agregarAprendizPendiente(

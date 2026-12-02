@@ -220,6 +220,20 @@ export interface AprendizPendienteItem {
   createdAt: string;
 }
 
+export interface OtroInformeTransversalItem {
+  id: string;
+  instructor: { id: string; nombreCompleto: string; email: string };
+  roles: RolAsignacion[];
+  cantidadAprendices: number | null;
+  competencias: string | null;
+  observaciones: string | null;
+  estado: EstadoInforme;
+  enviadoEn: string | null;
+  createdAt: string;
+  updatedAt: string;
+  aprendicesPendientes: AprendizPendienteItem[];
+}
+
 export interface InformeTransversalDetalleResponse {
   ficha: FichaResumen;
   periodo: Periodo;
@@ -241,6 +255,7 @@ export interface InformeTransversalDetalleResponse {
   aprendicesPendientes: AprendizPendienteItem[];
   soportesVigentes: SoporteResumen[];
   historialSoportes: SoporteResumen[];
+  otrosInformes?: OtroInformeTransversalItem[];
 }
 
 export interface AnalisisTransversalDetalleResponse {
