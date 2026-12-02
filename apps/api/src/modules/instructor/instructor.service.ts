@@ -190,6 +190,9 @@ export class InstructorService {
           ? {
               estado: it.estado,
               totalAprendicesPendientes: it._count.aprendicesPendientes,
+              cantidadInscritos: it.cantidadInscritos,
+              cantidadCertificados: it.cantidadCertificados,
+              cantidadCancelados: it.cantidadCancelados,
               totalSoportesVigentes: it.soportes.length,
               updatedAt: it.updatedAt,
             }

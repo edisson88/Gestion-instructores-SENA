@@ -42,12 +42,13 @@ Webapp para la gestión manual de informes finales de instructores y seguimiento
 ## 3. Estado actual de la base de datos en Neon
 
 - **Base remota activa:** Neon PostgreSQL (`neondb`), configurada con `DATABASE_URL` (pooled) y `DIRECT_URL` (directa) en `apps/api/.env` (archivo local ignorado por Git).
-- **5 migraciones versionadas aplicadas en Neon:**
+- **6 migraciones versionadas aplicadas en Neon:**
   1. `20261129000000_init` — esquema base completo (identidad, académico, informes vocero/transversal, juicios, soportes, `CHECK >= 0` y `HTTPS`).
   2. `20261129200000_tabla_roles` — tabla catálogo `roles` (`SISTEMA` y `FICHA`).
   3. `20261129223000_rol_fuente_perfil` — columna informativa `perfiles_instructor.rol_fuente`.
   4. `20261129230000_linea_base_fichas` — tabla `lineas_base_ficha` (idempotente por `(ficha_id, fuente)`).
   5. `20261130104500_historial_estadisticas_ficha` — tabla *append-only* `historial_estadisticas_ficha` con punto inicial sembrado desde las 54 líneas base para gráficas de evolución por fecha sin crear periodos mensuales.
+  6. `20261202094500_campos_complementaria` — columnas `cantidad_inscritos`, `cantidad_certificados` y `cantidad_cancelados` (`CHECK >= 0`) en `informes_transversal` para el formulario específico de **Informe Complementaria**.
 - **Datos reales ya cargados en Neon:**
   - Cuentas privilegiadas iniciales configuradas (Coordinación y Administración).
   - **60 instructores** cargados con perfil (`perfiles_instructor`, `rol_fuente` poblado) y contraseña temporal con cambio obligatorio en primer ingreso (`debe_cambiar_password = true`).
@@ -77,7 +78,7 @@ Webapp para la gestión manual de informes finales de instructores y seguimiento
 - `/instructor`: tarjetas diferenciadas por rol en cada ficha (el Vocero ve Juicios SOFIA Plus, Informe del vocero y Editar estadísticas; Transversal/Complementario/Etapa Productiva ve estadísticas en solo lectura + únicamente el botón *Informe transversal*), más botón *Registrar ficha* con selector desplegable de fichas existentes (y pestaña secundaria para crear ficha nueva).
 - `/instructor/fichas/[fichaId]`: formulario manual de Juicios evaluativos SOFIA Plus + OneDrive (también en modo consulta desde Coordinación).
 - `/instructor/fichas/[fichaId]/vocero`: formulario de Informe del Vocero con 3 secciones (resumen y análisis del vocero, aprendices reportados para cancelación y condicionamientos sin levantar; modo consulta para Coordinación).
-- `/instructor/fichas/[fichaId]/transversal`: formulario de Informe Transversal / Complementario / Etapa Productiva con 2 secciones (registro general/competencias y aprendices pendientes de evidencia; sin soportes OneDrive; modo consulta para Coordinación).
+- `/instructor/fichas/[fichaId]/transversal`: vista colaborativa multi-instructor diferenciada por rol: para `TRANSVERSAL` / `ETAPA_PRODUCTIVA` muestra registro general/competencias + aprendices pendientes de evidencia; para `COMPLEMENTARIO` muestra **Informe Complementaria** con aprendices inscritos, certificados, cancelados y observaciones (sin soportes OneDrive; modo consulta y consolidado para Coordinación).
 - `/instructor/analisis-transversal`: análisis general del periodo por instructor (sin soportes OneDrive).
 - `/coordinacion`:
   - Pestaña **Dashboard BI** (primera vista — `DashboardBiPanel.tsx` con `recharts`: filtros interactivos en cascada por Programa, Rol fuente del vocero y Ficha; KPIs dinámicos, Donut de distribución, Barras apiladas de cumplimiento, Comparativo horizontal por programa/ficha y LineChart de evolución histórica por ficha).

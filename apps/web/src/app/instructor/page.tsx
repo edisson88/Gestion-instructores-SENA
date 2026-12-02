@@ -268,6 +268,11 @@ export default function InstructorHomePage() {
           <Grid container spacing={2.5}>
             {data.fichas.map((item) => {
               const esVocero = item.roles.includes('VOCERO');
+              const esComplementario = item.roles.includes('COMPLEMENTARIO');
+              const esSoloComplementario =
+                esComplementario &&
+                !item.roles.includes('TRANSVERSAL') &&
+                !item.roles.includes('ETAPA_PRODUCTIVA');
               const esTransversal = item.roles.some(
                 (r) => r === 'TRANSVERSAL' || r === 'COMPLEMENTARIO' || r === 'ETAPA_PRODUCTIVA',
               );
@@ -440,7 +445,7 @@ export default function InstructorHomePage() {
                       {esTransversal && (
                         <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                           <Typography variant="caption" color="text.secondary">
-                            Informe transversal:
+                            {esSoloComplementario ? 'Informe Complementaria:' : 'Informe transversal:'}
                           </Typography>
                           <EstadoInformeChip
                             estado={
@@ -451,7 +456,9 @@ export default function InstructorHomePage() {
                           />
                           {item.informeTransversalResumen && (
                             <Typography variant="caption" color="text.secondary">
-                              Pend. evidencia: {item.informeTransversalResumen.totalAprendicesPendientes}
+                              {esSoloComplementario
+                                ? `Inscritos: ${item.informeTransversalResumen.cantidadInscritos ?? '—'} · Certif.: ${item.informeTransversalResumen.cantidadCertificados ?? '—'} · Canc.: ${item.informeTransversalResumen.cantidadCancelados ?? '—'}`
+                                : `Pend. evidencia: ${item.informeTransversalResumen.totalAprendicesPendientes}`}
                             </Typography>
                           )}
                         </Stack>
@@ -493,7 +500,7 @@ export default function InstructorHomePage() {
                           size="small"
                           startIcon={<AssignmentIcon />}
                         >
-                          Informe transversal
+                          {esSoloComplementario ? 'Informe Complementaria' : 'Informe transversal'}
                         </Button>
                       )}
                       {esVocero && (

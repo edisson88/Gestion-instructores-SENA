@@ -262,6 +262,9 @@ export const api = {
     periodoId: string,
     body: {
       cantidadAprendices?: number | null;
+      cantidadInscritos?: number | null;
+      cantidadCertificados?: number | null;
+      cantidadCancelados?: number | null;
       competencias?: string | null;
       observaciones?: string | null;
       estado: 'BORRADOR' | 'ENVIADO';

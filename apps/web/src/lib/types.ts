@@ -80,6 +80,9 @@ export interface InstructorFichaItem {
   informeTransversalResumen?: {
     estado: EstadoInforme;
     totalAprendicesPendientes: number;
+    cantidadInscritos?: number | null;
+    cantidadCertificados?: number | null;
+    cantidadCancelados?: number | null;
     totalSoportesVigentes: number;
     updatedAt: string;
   } | null;
@@ -225,6 +228,9 @@ export interface OtroInformeTransversalItem {
   instructor: { id: string; nombreCompleto: string; email: string };
   roles: RolAsignacion[];
   cantidadAprendices: number | null;
+  cantidadInscritos?: number | null;
+  cantidadCertificados?: number | null;
+  cantidadCancelados?: number | null;
   competencias: string | null;
   observaciones: string | null;
   estado: EstadoInforme;
@@ -245,6 +251,9 @@ export interface InformeTransversalDetalleResponse {
   informe: {
     id: string;
     cantidadAprendices: number | null;
+    cantidadInscritos?: number | null;
+    cantidadCertificados?: number | null;
+    cantidadCancelados?: number | null;
     competencias: string | null;
     observaciones: string | null;
     estado: EstadoInforme;

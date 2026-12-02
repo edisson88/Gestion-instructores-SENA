@@ -117,6 +117,9 @@ export class InformeTransversalService {
       instructor: inf.instructor,
       roles: rolesPorOtro.get(inf.instructorId) ?? [],
       cantidadAprendices: inf.cantidadAprendices,
+      cantidadInscritos: inf.cantidadInscritos,
+      cantidadCertificados: inf.cantidadCertificados,
+      cantidadCancelados: inf.cantidadCancelados,
       competencias: inf.competencias,
       observaciones: inf.observaciones,
       estado: inf.estado,
@@ -163,6 +166,9 @@ export class InformeTransversalService {
         ? {
             id: informe.id,
             cantidadAprendices: informe.cantidadAprendices,
+            cantidadInscritos: informe.cantidadInscritos,
+            cantidadCertificados: informe.cantidadCertificados,
+            cantidadCancelados: informe.cantidadCancelados,
             competencias: informe.competencias,
             observaciones: informe.observaciones,
             estado: informe.estado,
@@ -221,6 +227,9 @@ export class InformeTransversalService {
           periodoId,
           instructorId: user.id,
           cantidadAprendices: dto.cantidadAprendices ?? null,
+          cantidadInscritos: dto.cantidadInscritos ?? null,
+          cantidadCertificados: dto.cantidadCertificados ?? null,
+          cantidadCancelados: dto.cantidadCancelados ?? null,
           competencias: normalizeText(dto.competencias),
           observaciones: normalizeText(dto.observaciones),
           estado: estadoFinal,
@@ -229,6 +238,12 @@ export class InformeTransversalService {
         update: {
           cantidadAprendices:
             dto.cantidadAprendices === undefined ? undefined : dto.cantidadAprendices,
+          cantidadInscritos:
+            dto.cantidadInscritos === undefined ? undefined : dto.cantidadInscritos,
+          cantidadCertificados:
+            dto.cantidadCertificados === undefined ? undefined : dto.cantidadCertificados,
+          cantidadCancelados:
+            dto.cantidadCancelados === undefined ? undefined : dto.cantidadCancelados,
           competencias:
             dto.competencias === undefined ? undefined : normalizeText(dto.competencias),
           observaciones:

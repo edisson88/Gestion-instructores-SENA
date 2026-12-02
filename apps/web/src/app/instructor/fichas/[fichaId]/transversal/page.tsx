@@ -77,6 +77,9 @@ function InformeTransversalContent() {
 
   // Campos generales
   const [cantAprendices, setCantAprendices] = useState('');
+  const [cantInscritos, setCantInscritos] = useState('');
+  const [cantCertificados, setCantCertificados] = useState('');
+  const [cantCancelados, setCantCancelados] = useState('');
   const [competencias, setCompetencias] = useState('');
   const [observaciones, setObservaciones] = useState('');
 
@@ -111,6 +114,21 @@ function InformeTransversalContent() {
         ? String(res.informe.cantidadAprendices)
         : '',
     );
+    setCantInscritos(
+      res.informe?.cantidadInscritos !== null && res.informe?.cantidadInscritos !== undefined
+        ? String(res.informe.cantidadInscritos)
+        : '',
+    );
+    setCantCertificados(
+      res.informe?.cantidadCertificados !== null && res.informe?.cantidadCertificados !== undefined
+        ? String(res.informe.cantidadCertificados)
+        : '',
+    );
+    setCantCancelados(
+      res.informe?.cantidadCancelados !== null && res.informe?.cantidadCancelados !== undefined
+        ? String(res.informe.cantidadCancelados)
+        : '',
+    );
     setCompetencias(res.informe?.competencias ?? '');
     setObservaciones(res.informe?.observaciones ?? '');
   };
@@ -143,14 +161,20 @@ function InformeTransversalContent() {
     setError(null);
     setFeedback(null);
     const pApr = parseOptionalInt(cantAprendices);
-    if (!pApr.ok) {
-      setError('La cantidad de aprendices debe ser un número entero mayor o igual a cero (o vacío).');
+    const pIns = parseOptionalInt(cantInscritos);
+    const pCert = parseOptionalInt(cantCertificados);
+    const pCanc = parseOptionalInt(cantCancelados);
+    if (!pApr.ok || !pIns.ok || !pCert.ok || !pCanc.ok) {
+      setError('Las cantidades de aprendices deben ser números enteros mayores o iguales a cero (o vacías).');
       return;
     }
     setSaving(true);
     try {
       const res = await api.guardarInformeTransversal(fichaId, periodoId, {
         cantidadAprendices: pApr.value,
+        cantidadInscritos: pIns.value,
+        cantidadCertificados: pCert.value,
+        cantidadCancelados: pCanc.value,
         competencias: competencias.trim() || null,
         observaciones: observaciones.trim() || null,
         estado: estadoFinal,
@@ -241,9 +265,19 @@ function InformeTransversalContent() {
   const vistaConsolidadaFicha = esGestion && !instructorIdQuery;
   const backHref = esGestion ? '/coordinacion' : '/instructor';
   const puedeEditar = Boolean(detalle?.puedeEditar);
+  const rolesActivos = detalle
+    ? detalle.rolesInstructor.length > 0
+      ? detalle.rolesInstructor
+      : detalle.misRoles
+    : [];
+  const esComplementaria =
+    !vistaConsolidadaFicha &&
+    rolesActivos.includes('COMPLEMENTARIO') &&
+    !rolesActivos.includes('TRANSVERSAL') &&
+    !rolesActivos.includes('ETAPA_PRODUCTIVA');
 
   return (
-    <AppShell title="Informe Transversal / Complementario / Etapa Productiva">
+    <AppShell title={esComplementaria ? 'Informe Complementaria' : 'Informe Transversal / Complementario / Etapa Productiva'}>
       <Stack spacing={3}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
@@ -288,7 +322,9 @@ function InformeTransversalContent() {
               <CardContent>
                 <Stack spacing={0.5}>
                   <Typography variant="h5" color="secondary">
-                    Informe por ficha — Ficha {detalle.ficha.numero}
+                    {esComplementaria
+                      ? `Informe Complementaria — Ficha ${detalle.ficha.numero}`
+                      : `Informe por ficha — Ficha ${detalle.ficha.numero}`}
                   </Typography>
                   <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
                     {detalle.ficha.programaFormacion}
@@ -327,10 +363,14 @@ function InformeTransversalContent() {
                   >
                     <Box>
                       <Typography variant="h6" color="secondary">
-                        Tu registro transversal en esta ficha
+                        {esComplementaria
+                          ? 'Tu registro de complementaria en esta ficha'
+                          : 'Tu registro transversal en esta ficha'}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        Aún no has diligenciado tu aporte para esta ficha en el periodo {detalle.periodo.codigo}. Haz clic en el botón para agregar tu registro general y aprendices pendientes de evidencia.
+                        {esComplementaria
+                          ? `Aún no has diligenciado el informe de formación complementaria para esta ficha en el periodo ${detalle.periodo.codigo}. Haz clic en el botón para agregar los inscritos, certificados, cancelados y observaciones.`
+                          : `Aún no has diligenciado tu aporte para esta ficha en el periodo ${detalle.periodo.codigo}. Haz clic en el botón para agregar tu registro general y aprendices pendientes de evidencia.`}
                       </Typography>
                     </Box>
                     <Button
@@ -339,58 +379,109 @@ function InformeTransversalContent() {
                       onClick={() => setMostrandoMiFormulario(true)}
                       sx={{ whiteSpace: 'nowrap' }}
                     >
-                      Agregar mi registro
+                      {esComplementaria ? 'Agregar registro de complementaria' : 'Agregar mi registro'}
                     </Button>
                   </Stack>
                 </CardContent>
               </Card>
             ) : (
               <>
-                {/* 1. Datos generales */}
+                {/* 1. Datos generales (diferenciado para Complementaria vs Transversal/Etapa Productiva) */}
                 <Card>
                   <CardContent>
                     <Stack spacing={2}>
                       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                         <Typography variant="h6" color="secondary">
-                          1. Registro general y competencias orientadas
+                          {esComplementaria
+                            ? 'Registro de formación complementaria'
+                            : '1. Registro general y competencias orientadas'}
                         </Typography>
                         {puedeEditar && <Chip size="small" color="primary" label="Tu registro" />}
                       </Stack>
-                      <Grid container spacing={2}>
-                        <Grid size={{ xs: 12, sm: 4 }}>
-                          <TextField
-                            label="Cantidad de aprendices atendidos"
-                            type="number"
-                            slotProps={{ htmlInput: { min: 0, step: 1 } }}
-                            value={cantAprendices}
-                            onChange={(e) => setCantAprendices(e.target.value)}
-                            disabled={!puedeEditar}
-                            fullWidth
-                          />
+                      {esComplementaria ? (
+                        <Grid container spacing={2}>
+                          <Grid size={{ xs: 12, sm: 4 }}>
+                            <TextField
+                              label="Cantidad de aprendices inscritos"
+                              type="number"
+                              slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                              value={cantInscritos}
+                              onChange={(e) => setCantInscritos(e.target.value)}
+                              disabled={!puedeEditar}
+                              fullWidth
+                            />
+                          </Grid>
+                          <Grid size={{ xs: 12, sm: 4 }}>
+                            <TextField
+                              label="Cantidad de aprendices certificados"
+                              type="number"
+                              slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                              value={cantCertificados}
+                              onChange={(e) => setCantCertificados(e.target.value)}
+                              disabled={!puedeEditar}
+                              fullWidth
+                            />
+                          </Grid>
+                          <Grid size={{ xs: 12, sm: 4 }}>
+                            <TextField
+                              label="Cantidad de aprendices cancelados"
+                              type="number"
+                              slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                              value={cantCancelados}
+                              onChange={(e) => setCantCancelados(e.target.value)}
+                              disabled={!puedeEditar}
+                              fullWidth
+                            />
+                          </Grid>
+                          <Grid size={12}>
+                            <TextField
+                              label="Observaciones"
+                              value={observaciones}
+                              onChange={(e) => setObservaciones(e.target.value)}
+                              disabled={!puedeEditar}
+                              multiline
+                              minRows={3}
+                              fullWidth
+                            />
+                          </Grid>
                         </Grid>
-                        <Grid size={12}>
-                          <TextField
-                            label="Competencias / resultados de aprendizaje orientados"
-                            value={competencias}
-                            onChange={(e) => setCompetencias(e.target.value)}
-                            disabled={!puedeEditar}
-                            multiline
-                            minRows={2}
-                            fullWidth
-                          />
+                      ) : (
+                        <Grid container spacing={2}>
+                          <Grid size={{ xs: 12, sm: 4 }}>
+                            <TextField
+                              label="Cantidad de aprendices atendidos"
+                              type="number"
+                              slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                              value={cantAprendices}
+                              onChange={(e) => setCantAprendices(e.target.value)}
+                              disabled={!puedeEditar}
+                              fullWidth
+                            />
+                          </Grid>
+                          <Grid size={12}>
+                            <TextField
+                              label="Competencias / resultados de aprendizaje orientados"
+                              value={competencias}
+                              onChange={(e) => setCompetencias(e.target.value)}
+                              disabled={!puedeEditar}
+                              multiline
+                              minRows={2}
+                              fullWidth
+                            />
+                          </Grid>
+                          <Grid size={12}>
+                            <TextField
+                              label="Observaciones generales"
+                              value={observaciones}
+                              onChange={(e) => setObservaciones(e.target.value)}
+                              disabled={!puedeEditar}
+                              multiline
+                              minRows={3}
+                              fullWidth
+                            />
+                          </Grid>
                         </Grid>
-                        <Grid size={12}>
-                          <TextField
-                            label="Observaciones generales"
-                            value={observaciones}
-                            onChange={(e) => setObservaciones(e.target.value)}
-                            disabled={!puedeEditar}
-                            multiline
-                            minRows={3}
-                            fullWidth
-                          />
-                        </Grid>
-                      </Grid>
+                      )}
                       {puedeEditar && (
                         <Stack
                           direction={{ xs: 'column', sm: 'row' }}
@@ -461,7 +552,8 @@ function InformeTransversalContent() {
                   </CardContent>
                 </Card>
 
-                {/* 2. Aprendices pendientes de evidencia */}
+                {/* 2. Aprendices pendientes de evidencia (no aplica en Complementaria) */}
+                {!esComplementaria && (
                 <Card>
                   <CardContent>
                     <Stack spacing={2}>
@@ -533,6 +625,7 @@ function InformeTransversalContent() {
                     </Stack>
                   </CardContent>
                 </Card>
+                )}
               </>
             )}
 
@@ -562,7 +655,16 @@ function InformeTransversalContent() {
                     </Typography>
                   ) : (
                     <Stack spacing={2}>
-                      {detalle.otrosInformes.map((otro) => (
+                      {detalle.otrosInformes.map((otro) => {
+                        const otroEsComp =
+                          (otro.roles.includes('COMPLEMENTARIO') &&
+                            !otro.roles.includes('TRANSVERSAL') &&
+                            !otro.roles.includes('ETAPA_PRODUCTIVA')) ||
+                          otro.cantidadInscritos !== null && otro.cantidadInscritos !== undefined ||
+                          otro.cantidadCertificados !== null && otro.cantidadCertificados !== undefined ||
+                          otro.cantidadCancelados !== null && otro.cantidadCancelados !== undefined;
+
+                        return (
                         <Paper key={otro.id} variant="outlined" sx={{ p: 2, bgcolor: 'background.paper' }}>
                           <Stack spacing={1.5}>
                             <Stack
@@ -605,69 +707,115 @@ function InformeTransversalContent() {
                               </Stack>
                             </Stack>
 
-                            <Grid container spacing={1.5}>
-                              <Grid size={{ xs: 12, sm: 3 }}>
-                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                                  Aprendices atendidos
-                                </Typography>
-                                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                  {otro.cantidadAprendices !== null ? otro.cantidadAprendices : 'Sin diligenciar'}
-                                </Typography>
-                              </Grid>
-                              <Grid size={{ xs: 12, sm: 9 }}>
-                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                                  Competencias / resultados orientados
-                                </Typography>
-                                <Typography variant="body2">
-                                  {otro.competencias || 'Sin registro'}
-                                </Typography>
-                              </Grid>
-                              {otro.observaciones && (
-                                <Grid size={12}>
+                            {otroEsComp ? (
+                              <Grid container spacing={1.5}>
+                                <Grid size={{ xs: 4 }}>
                                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                                    Observaciones generales
+                                    Aprendices inscritos
                                   </Typography>
-                                  <Typography variant="body2">{otro.observaciones}</Typography>
+                                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                    {otro.cantidadInscritos !== null && otro.cantidadInscritos !== undefined
+                                      ? otro.cantidadInscritos
+                                      : 'Sin diligenciar'}
+                                  </Typography>
                                 </Grid>
-                              )}
-                            </Grid>
+                                <Grid size={{ xs: 4 }}>
+                                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                    Aprendices certificados
+                                  </Typography>
+                                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                    {otro.cantidadCertificados !== null && otro.cantidadCertificados !== undefined
+                                      ? otro.cantidadCertificados
+                                      : 'Sin diligenciar'}
+                                  </Typography>
+                                </Grid>
+                                <Grid size={{ xs: 4 }}>
+                                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                    Aprendices cancelados
+                                  </Typography>
+                                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                    {otro.cantidadCancelados !== null && otro.cantidadCancelados !== undefined
+                                      ? otro.cantidadCancelados
+                                      : 'Sin diligenciar'}
+                                  </Typography>
+                                </Grid>
+                                {otro.observaciones && (
+                                  <Grid size={12}>
+                                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                      Observaciones
+                                    </Typography>
+                                    <Typography variant="body2">{otro.observaciones}</Typography>
+                                  </Grid>
+                                )}
+                              </Grid>
+                            ) : (
+                              <>
+                                <Grid container spacing={1.5}>
+                                  <Grid size={{ xs: 12, sm: 3 }}>
+                                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                      Aprendices atendidos
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                      {otro.cantidadAprendices !== null ? otro.cantidadAprendices : 'Sin diligenciar'}
+                                    </Typography>
+                                  </Grid>
+                                  <Grid size={{ xs: 12, sm: 9 }}>
+                                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                      Competencias / resultados orientados
+                                    </Typography>
+                                    <Typography variant="body2">
+                                      {otro.competencias || 'Sin registro'}
+                                    </Typography>
+                                  </Grid>
+                                  {otro.observaciones && (
+                                    <Grid size={12}>
+                                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                        Observaciones generales
+                                      </Typography>
+                                      <Typography variant="body2">{otro.observaciones}</Typography>
+                                    </Grid>
+                                  )}
+                                </Grid>
 
-                            <Box>
-                              <Typography variant="caption" color="secondary" sx={{ fontWeight: 700, display: 'block', mb: 0.75 }}>
-                                Aprendices pendientes de evidencia ({otro.aprendicesPendientes.length})
-                              </Typography>
-                              {otro.aprendicesPendientes.length === 0 ? (
-                                <Typography variant="caption" color="text.secondary">
-                                  Sin aprendices pendientes registrados por este instructor.
-                                </Typography>
-                              ) : (
-                                <TableContainer component={Paper} variant="outlined">
-                                  <Table size="small">
-                                    <TableHead>
-                                      <TableRow sx={{ bgcolor: 'grey.100' }}>
-                                        <TableCell><strong>Documento</strong></TableCell>
-                                        <TableCell><strong>Aprendiz</strong></TableCell>
-                                        <TableCell><strong>Evidencias pendientes</strong></TableCell>
-                                        <TableCell><strong>Observaciones</strong></TableCell>
-                                      </TableRow>
-                                    </TableHead>
-                                    <TableBody>
-                                      {otro.aprendicesPendientes.map((a) => (
-                                        <TableRow key={a.id}>
-                                          <TableCell>{a.tipoDocumentoAprendiz} {a.numeroDocumentoAprendiz}</TableCell>
-                                          <TableCell sx={{ fontWeight: 500 }}>{a.nombreAprendiz}</TableCell>
-                                          <TableCell>{a.evidenciasPendientes}</TableCell>
-                                          <TableCell>{a.observaciones ?? '—'}</TableCell>
-                                        </TableRow>
-                                      ))}
-                                    </TableBody>
-                                  </Table>
-                                </TableContainer>
-                              )}
-                            </Box>
+                                <Box>
+                                  <Typography variant="caption" color="secondary" sx={{ fontWeight: 700, display: 'block', mb: 0.75 }}>
+                                    Aprendices pendientes de evidencia ({otro.aprendicesPendientes.length})
+                                  </Typography>
+                                  {otro.aprendicesPendientes.length === 0 ? (
+                                    <Typography variant="caption" color="text.secondary">
+                                      Sin aprendices pendientes registrados por este instructor.
+                                    </Typography>
+                                  ) : (
+                                    <TableContainer component={Paper} variant="outlined">
+                                      <Table size="small">
+                                        <TableHead>
+                                          <TableRow sx={{ bgcolor: 'grey.100' }}>
+                                            <TableCell><strong>Documento</strong></TableCell>
+                                            <TableCell><strong>Aprendiz</strong></TableCell>
+                                            <TableCell><strong>Evidencias pendientes</strong></TableCell>
+                                            <TableCell><strong>Observaciones</strong></TableCell>
+                                          </TableRow>
+                                        </TableHead>
+                                        <TableBody>
+                                          {otro.aprendicesPendientes.map((a) => (
+                                            <TableRow key={a.id}>
+                                              <TableCell>{a.tipoDocumentoAprendiz} {a.numeroDocumentoAprendiz}</TableCell>
+                                              <TableCell sx={{ fontWeight: 500 }}>{a.nombreAprendiz}</TableCell>
+                                              <TableCell>{a.evidenciasPendientes}</TableCell>
+                                              <TableCell>{a.observaciones ?? '—'}</TableCell>
+                                            </TableRow>
+                                          ))}
+                                        </TableBody>
+                                      </Table>
+                                    </TableContainer>
+                                  )}
+                                </Box>
+                              </>
+                            )}
                           </Stack>
                         </Paper>
-                      ))}
+                        );
+                      })}
                     </Stack>
                   )}
                 </Stack>

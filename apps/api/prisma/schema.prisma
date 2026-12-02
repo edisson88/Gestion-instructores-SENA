@@ -406,18 +406,22 @@ model AnalisisVocero {
 
 /// Registro del instructor transversal por ficha (un registro por ficha, periodo e instructor).
 model InformeTransversal {
-  id                 String        @id @default(uuid()) @db.Uuid
-  fichaId            String        @map("ficha_id") @db.Uuid
-  periodoId          String        @map("periodo_id") @db.Uuid
-  instructorId       String        @map("instructor_id") @db.Uuid
-  cantidadAprendices Int?          @map("cantidad_aprendices")
-  observaciones      String?
+  id                   String        @id @default(uuid()) @db.Uuid
+  fichaId              String        @map("ficha_id") @db.Uuid
+  periodoId            String        @map("periodo_id") @db.Uuid
+  instructorId         String        @map("instructor_id") @db.Uuid
+  cantidadAprendices   Int?          @map("cantidad_aprendices")
+  /// Campos específicos para formación complementaria (cuando el rol es COMPLEMENTARIO).
+  cantidadInscritos    Int?          @map("cantidad_inscritos")
+  cantidadCertificados Int?          @map("cantidad_certificados")
+  cantidadCancelados   Int?          @map("cantidad_cancelados")
+  observaciones        String?
   /// Competencias orientadas (texto libre) cuando aplique.
-  competencias       String?
-  estado             EstadoInforme @default(BORRADOR)
-  enviadoEn          DateTime?     @map("enviado_en")
-  createdAt          DateTime      @default(now()) @map("created_at")
-  updatedAt          DateTime      @updatedAt @map("updated_at")
+  competencias         String?
+  estado               EstadoInforme @default(BORRADOR)
+  enviadoEn            DateTime?     @map("enviado_en")
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
 
   ficha      Ficha          @relation(fields: [fichaId], references: [id], onDelete: Cascade)
   periodo    PeriodoReporte @relation(fields: [periodoId], references: [id], onDelete: Cascade)

@@ -33,6 +33,27 @@ export class GuardarInformeTransversalDto {
   @Max(10000)
   cantidadAprendices?: number | null;
 
+  @ApiPropertyOptional({ nullable: true, minimum: 0 })
+  @IsOptional()
+  @IsInt({ message: 'La cantidad de aprendices inscritos debe ser un entero.' })
+  @Min(0, { message: 'La cantidad de aprendices inscritos no puede ser negativa.' })
+  @Max(10000)
+  cantidadInscritos?: number | null;
+
+  @ApiPropertyOptional({ nullable: true, minimum: 0 })
+  @IsOptional()
+  @IsInt({ message: 'La cantidad de aprendices certificados debe ser un entero.' })
+  @Min(0, { message: 'La cantidad de aprendices certificados no puede ser negativa.' })
+  @Max(10000)
+  cantidadCertificados?: number | null;
+
+  @ApiPropertyOptional({ nullable: true, minimum: 0 })
+  @IsOptional()
+  @IsInt({ message: 'La cantidad de aprendices cancelados debe ser un entero.' })
+  @Min(0, { message: 'La cantidad de aprendices cancelados no puede ser negativa.' })
+  @Max(10000)
+  cantidadCancelados?: number | null;
+
   @ApiPropertyOptional({ nullable: true })
   @IsOptional()
   @IsString()
